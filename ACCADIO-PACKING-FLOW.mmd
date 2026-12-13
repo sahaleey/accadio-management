@@ -1,0 +1,12 @@
+flowchart TD
+  R[All current Production lines released] --> C[Admin or Packing records physical checks]
+  C --> V[Different Admin or Packing employee verifies]
+  V --> E[Packing verified: eligible for dispatch]
+  R -->|Issue and mandatory reason| H[On hold]
+  C -->|Issue and mandatory reason| H
+  E -->|Issue before dispatch| H
+  H --> P[Admin or Production reopens a selected line]
+  P --> M[Assigned maker corrects and releases the line]
+  M --> R
+  C -->|Production reopens a line| P
+  E --> D[Next milestone: rider assignment and physical custody]

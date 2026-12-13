@@ -1,0 +1,58 @@
+ACCADIO — ON-DUTY GPS AND RECIPIENT CODE
+Milestone 7. Confirmed by user: explicit on-duty shifts and SMS to booked recipient.
+No SMS provider is connected. User approved proceeding with local simulation.
+
+Rider credentials are checked first. Valid Rider login without a fresh location
+returns GPS_REQUIRED without issuing a session; the browser asks permission and
+retries with the location. Other roles do not need GPS. A reported login fix is
+not written into location history. It does not cryptographically prove browser
+permission or genuine hardware location: browser-supplied coordinates are spoofable.
+
+After login, Rider explicitly starts a duty shift. Report fresh high-accuracy
+positions every 20 seconds while the browser can run. Ending duty or signing out
+stops collection; expired/revoked sessions disappear from the live Admin view.
+Custody/trip/arrival/delivery require an active shift and a reported location
+within 90 seconds, with accuracy at most 200 metres. GPS alone never proves
+recipient handover. Locked phones/background suspension may stop updates.
+
+Admin fleet page: scoped on-duty riders, last coordinates/update time/accuracy,
+current delivery addresses and states, recent trail of at most 500 samples,
+OpenStreetMap tiles through Leaflet, an interpolated top-view vehicle and an
+accuracy circle. No Google Maps API. The route joins observations, not routed
+road travel or guaranteed live motion. Points older than 90 seconds are stale.
+No predicted route, automatic arrival, geofence proof or hardware anti-spoofing.
+Browser tile requests disclose the viewed geographic area to the tile provider;
+NEXT_PUBLIC_MAP_TILE_URL permits using a different/self-hosted compatible source.
+Attribution and tile referrer policy are retained. Automated QA blocks OSM tiles.
+
+Recipient codes: six digits, five-minute expiry, 60-second resend delay,
+five failed attempts, rate limits, one-time consumption within the delivery
+transaction. Bound to order, current assignment, revision and booked phone.
+Production keyed hashes use a persistent DELIVERY_CODE_SECRET shared by API
+instances. Restarting preserves codes; rotating that key invalidates them.
+Development without a configured key still uses an in-memory fallback.
+Codes are never returned to Rider APIs or logs.
+The local PGlite/development-only Admin test inbox simulates SMS delivery and
+contains a visibly labelled plaintext message. This is not real SMS and should
+never be shared with a rider. A provider-neutral HTTPS SMS bridge adapter is
+prepared; a real provider and bridge must be connected and tested before live
+delivery. Delivery cannot bypass the recipient-code requirement.
+
+Raw GPS positions are pruned after seven days on API startup and hourly while
+the standalone API runs. Vercel uses a protected daily cron instead, so physical
+deletion can occur up to one schedule interval after expiry. Expired/consumed/
+invalidated simulated messages are removed during
+the same cleanup; consumed messages are also deleted immediately. Shift and
+delivery audit records remain. Location payloads and codes are excluded from logs.
+
+No code/payment can fully prevent collusion, stolen customer phones, customers
+sharing a code early, GPS spoofing, or a compromised device. Recipient instructions
+say to share only after receipt. A dedicated native device/app would be needed
+for more dependable background GPS and device-attestation controls.
+
+Migration 007 adds shifts, GPS positions, recipient-code records and local test
+inbox. Existing accounts/orders/assignments are preserved with a local backup.
+Tests cover no-GPS login denial, active shifts, ignored off-duty posts, scoped
+Admin reads, recipient code privacy/retries/reuse and successful delivery. Browser
+QA uses simulated geolocation and a separate Admin inbox session; no real customer
+SMS or employee tracking occurs during QA.

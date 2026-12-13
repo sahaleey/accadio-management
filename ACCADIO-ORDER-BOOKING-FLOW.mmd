@@ -1,0 +1,23 @@
+flowchart TD
+  Login[Authenticated Admin or Packing employee] --> Access[Backend verifies active role and both branch scopes]
+  Access --> List[Orders: scoped search and filters]
+  List --> New[New booking]
+  New --> Core[Type, brand, booking branch and fulfilment branch]
+  Core --> Draft[Save incomplete draft and allocate order reference]
+  Draft --> Details[Customer, recipient, due time and cake lines]
+  Details --> Price[Calculate exact item prices, charges and discount]
+  Price --> Advance{Advance reported?}
+  Advance -- Yes --> Pending[Pending receipt: different employee must review]
+  Advance -- No --> Review
+  Pending --> Review[Review full order]
+  Review --> Valid{Submission requirements complete?}
+  Valid -- No --> Details
+  Valid -- Yes --> Duplicate{Possible duplicate?}
+  Duplicate -- Yes --> Decision{Create a separate booking?}
+  Decision -- Confirm with reason --> Submit
+  Decision -- No --> Existing[Open existing order]
+  Duplicate -- No --> Submit[Submit current version with retry-safe request id]
+  Submit -- Version matches --> Transaction[Atomic submitted state, revision snapshot and activity]
+  Transaction --> Production[Production queue: specifications only]
+  Production --> Next[Next milestone: acceptance, makers and QC]
+  Submit -- Version mismatch --> Conflict[Reload and review before another action]

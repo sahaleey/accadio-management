@@ -1,0 +1,27 @@
+flowchart TD
+  Entry[Open ACCADIO or internal deep link] --> Session{Valid session and active account?}
+  Session -- No --> Login[Username and password]
+  Login --> Check{Backend credential and account checks}
+  Check -- Invalid --> Error[Generic error or rate limit]
+  Error --> Login
+  Check -- Valid --> NewSession[Create fresh server session]
+  NewSession --> Scope
+  Session -- Yes --> Scope{Active brand and branch access?}
+  Scope -- No --> Pending[Access Pending: contact Admin]
+  Scope -- Yes --> Destination{Authorized internal destination?}
+  Destination -- Yes --> Resource[Open requested resource]
+  Destination -- No --> Role{Backend-assigned role}
+  Role --> Admin[Admin: all management controls]
+  Role --> Packing[Packing workspace]
+  Role --> Production[Production workspace]
+  Role --> Rider[Rider workspace]
+  Resource --> Guard
+  Admin --> Guard
+  Packing --> Guard
+  Production --> Guard
+  Rider --> Guard
+  Guard[Every API request: permission + scope + ownership + workflow rules] --> Action[Allowed action and audit record]
+  Guard --> Denied[Reject unauthorized request]
+  Action --> Logout[Sign out]
+  Logout --> Revoke[Revoke server session and clear cookie]
+  Revoke --> Login

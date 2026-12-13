@@ -1,0 +1,22 @@
+ACCADIO — DELIVERY PROGRESS AND INTERACTIVE UI
+Milestone 6.
+
+Assigned -> physical custody -> start trip -> arrive -> recipient handover.
+Only the current active, scoped Rider acts. No skipped stages. Every transition
+locks actor/parent, reauthenticates, checks version and deduplicates request/payload.
+Record trip, arrival and delivery times plus the actual named receiver. Delivery
+is rider-attested handover, not OTP/signature verification. Payment remains
+independent. Delivered jobs remain in scoped Rider history. Photos, failure/returns,
+cash collection and final administrative completion remain subsequent milestones.
+No GPS, ETA predictions or automatic arrival. Operate controls while safely stopped.
+
+Design: forest-green atmospheric header, luminous route motif, responsive
+timestamped stepper, next-action cards, clear confirmation forms and animated
+handover acknowledgement. Staff sees the same journey. Add card/button feedback
+and entrances; disable animation for prefers-reduced-motion. Preserve keyboard
+focus and readable mobile text. No hover-only controls or simulated live tracking.
+
+Migration 006 adds states and constrained ordered timestamps without editing
+existing data. Back up stopped local DB. Test wrong roles/owners, stage order,
+confirmation, named receiver, stale/concurrent/replayed actions and unchanged
+financial balance. Exercise mobile UI through completion and reduced-motion CSS.

@@ -1,0 +1,33 @@
+ACCADIO — COUNTER/BRANCH HANDOVER AND FULFILMENT COMPLETION
+Milestone 9.
+
+Packing-verified pickup -> staff records customer/authorized collector and physical
+checks -> delivered -> Admin/Packing completes fulfilment. Branch order follows
+the same path with named receiving-branch employee; booking branch is receiving
+branch, as in the existing booking model. Full order quantities only. This is a
+staff attestation, not OTP/signature verification, inventory transfer or receipt.
+
+Delivery orders must use the Rider recipient handover first. Admin/Packing then
+completes the delivered order; staff cannot impersonate a rider or use the pickup
+endpoint for delivery. Completion requires actual stored evidence for the current
+revision. Failed/return states cannot be completed as success. Completed records
+are immutable through operational transitions. Riders retain scoped completed
+delivery history; Production receives completion metadata but no receiver details.
+
+An unpaid or partly paid order can be completed. Completion does not change total,
+pending/verified receipts, due, stock, GST/accounting, settlement or issue invoices.
+Do not close returned goods as successful fulfilment; refunds/redelivery/disposition
+need a separate future policy. Pickup/branch proof is intentionally staff-confirmed.
+
+Migration 009: completed status and completion attribution on orders; one immutable
+handover per pickup/branch order, with receiver, capacity, notes, actor/time,
+revision, Packing check reference and explicit line/packaging/receiver checks.
+Use existing actor/order locks, current scopes, reauthentication, expected versions,
+idempotent commands, transactions and audit events. Handover requires all current
+maker releases and independent Packing verification. No live external messages.
+
+UI: dedicated Handover & completion workbench, review forms, clear unpaid balance,
+read-only evidence, actor/time, completed status filters and Rider history. Verify
+scope/role denial, wrong order type/state, receiver rules, missing checks/evidence,
+race/replay/staleness, money independence, Production privacy and mobile behaviour.
+Back up stopped local DB before applying; preserve staff, orders and delivery data.

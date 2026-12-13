@@ -1,0 +1,377 @@
+.journey-shell {
+  border: 1px solid #dce4d7;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #fffef9;
+  margin: 24px 0 30px;
+  box-shadow: 0 14px 48px #153c2d0b;
+  animation: craft-enter 0.55s ease-out both;
+}
+.journey-hero {
+  background: linear-gradient(125deg, #102f28, #245342);
+  color: #f5f8e9;
+  padding: 34px;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.journey-glow {
+  position: absolute;
+  z-index: -1;
+  right: -70px;
+  top: -100px;
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle, #d0ed8750, transparent 66%);
+  animation: craft-drift 9s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+.journey-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+.journey-topline .eyebrow {
+  color: #cde6a4;
+}
+.journey-emblem {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid #daedb940;
+  border-radius: 16px;
+  background: #ffffff0b;
+}
+.journey-hero h2 {
+  font-size: clamp(30px, 4vw, 46px);
+  font-weight: 450;
+  letter-spacing: -0.045em;
+  line-height: 1.12;
+  margin: 23px 0 13px;
+  position: relative;
+}
+.journey-hero p {
+  max-width: 540px;
+  color: #e0e8d7;
+  font-size: 14px;
+  line-height: 1.8;
+  position: relative;
+  overflow-wrap: anywhere;
+}
+.journey-route {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 27px;
+  color: #d0eaa3;
+}
+.journey-route > span {
+  height: 10px;
+  width: 10px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 7px #c9e69d15;
+}
+.journey-route i {
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, #d5edab, #d5edab15);
+  position: relative;
+  overflow: hidden;
+}
+.journey-route i:after {
+  content: "";
+  position: absolute;
+  width: 50px;
+  height: 2px;
+  background: #edf8d4;
+  animation: craft-route 3s ease-in-out infinite;
+}
+.journey-track {
+  list-style: none;
+  display: flex;
+  padding: 28px;
+  margin: 0;
+  gap: 14px;
+  border-bottom: 1px solid #e5eadf;
+}
+.journey-track li {
+  flex: 1;
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  min-width: 0;
+  color: #738075;
+}
+.journey-dot {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border: 1px solid #dce4d6;
+  border-radius: 50%;
+  width: 25px;
+  height: 25px;
+  font-size: 11px;
+}
+.journey-track strong {
+  font-size: 12px;
+  font-weight: 600;
+  display: block;
+  line-height: 1.7;
+}
+.journey-track small {
+  font-size: 10px;
+  display: block;
+  white-space: nowrap;
+  margin-top: 3px;
+}
+.journey-track .done {
+  color: #285440;
+}
+.done .journey-dot {
+  background: #eaf1e0;
+  border-color: #eaf1e0;
+}
+.journey-track .current {
+  color: #173f31;
+}
+.current .journey-dot {
+  background: #214e3d;
+  color: #fff;
+  box-shadow: 0 0 0 4px #244b3d12;
+}
+.journey-next {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 27px 30px;
+}
+.journey-next p {
+  font-size: 13px;
+  line-height: 1.8;
+  color: #5c6d61;
+  max-width: 450px;
+  margin: 9px 0 0;
+}
+.journey-next .button {
+  flex-shrink: 0;
+}
+.delivery-celebration {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: #d9eeae;
+  color: #183e30;
+  padding: 12px 16px;
+  border-radius: 12px;
+  margin-top: 20px;
+  font-size: 13px;
+  animation: craft-enter 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.journey-complete .journey-emblem {
+  background: #d4edaa;
+  color: #1a422e;
+}
+.workspace-main > .section-heading {
+  animation: craft-enter 0.4s ease-out both;
+}
+.button,
+.icon-button,
+.booking-section,
+.read-cake {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+.button:active:not(:disabled) {
+  transform: scale(0.975);
+}
+.button:focus-visible,
+.journey-track:focus-visible {
+  outline: 3px solid #a4c57e;
+  outline-offset: 4px;
+}
+dialog[open] {
+  animation: craft-enter 0.22s ease-out;
+}
+.read-facts strong {
+  overflow-wrap: anywhere;
+}
+@media (hover: hover) and (pointer: fine) {
+  .button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 18px #183c2b17;
+  }
+  .booking-section:hover {
+    border-color: #bfceb4;
+  }
+  .read-cake:hover {
+    background: #f6f8ef;
+  }
+  .order-reference:hover {
+    color: #537735;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+@keyframes craft-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes craft-drift {
+  to {
+    transform: translate(-40px, 45px);
+  }
+}
+@keyframes craft-route {
+  from {
+    left: -50px;
+  }
+  to {
+    left: 100%;
+  }
+}
+@media (max-width: 650px) {
+  .journey-hero {
+    padding: 25px;
+  }
+  .journey-track {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 22px 18px;
+    gap: 22px 12px;
+  }
+  .journey-next {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 24px;
+  }
+  .journey-next .button {
+    justify-content: center;
+  }
+  .journey-topline .eyebrow {
+    font-size: 9px;
+    letter-spacing: 0.15em;
+  }
+  .journey-emblem {
+    width: 40px;
+    height: 40px;
+  }
+  .journey-shell {
+    border-radius: 19px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .journey-shell,
+  .journey-glow,
+  .journey-route i:after,
+  .delivery-celebration,
+  .workspace-main > .section-heading,
+  dialog[open] {
+    animation: none !important;
+  }
+  .button,
+  .icon-button,
+  .booking-section,
+  .read-cake {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+.exception-panel {
+  border-color: #e4d9bc;
+  background: linear-gradient(135deg, #fffef9, #fcfaf3);
+}
+.exception-evidence {
+  border-left: 3px solid #bc8c48;
+  background: #f6f0e2;
+  border-radius: 0 12px 12px 0;
+  padding: 17px 20px;
+  margin: 18px 0;
+  overflow-wrap: anywhere;
+}
+.exception-evidence > strong {
+  font-size: 14px;
+  color: #624822;
+}
+.exception-evidence p {
+  font-size: 13px;
+  line-height: 1.8;
+  margin: 10px 0;
+}
+.exception-evidence small {
+  font-size: 11px;
+  color: #6c6353;
+}
+.exception-panel > p {
+  line-height: 1.8;
+  font-size: 14px;
+  max-width: 760px;
+}
+.fulfilment-panel {
+  background: linear-gradient(130deg, #fffef9, #f3f7ec);
+  border-color: #d6e2c9;
+}
+.fulfilment-complete {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  background: linear-gradient(120deg, #153a2f, #2a5640);
+  color: #f5f9e9;
+  padding: 28px;
+  border-radius: 17px;
+  animation: craft-enter 0.4s ease-out;
+}
+.fulfilment-complete > svg {
+  flex-shrink: 0;
+  color: #d2eea6;
+}
+.fulfilment-complete .eyebrow {
+  color: #cfe7ab;
+}
+.fulfilment-complete h3 {
+  font-size: 27px;
+  font-weight: 450;
+  letter-spacing: -0.03em;
+  margin: 12px 0;
+}
+.fulfilment-complete p {
+  font-size: 13px;
+  line-height: 1.8;
+  color: #e3edda;
+  margin: 8px 0;
+}
+.fulfilment-panel > .journey-next {
+  padding: 6px 0 15px;
+}
+.fulfilment-panel .read-note {
+  margin-top: 24px;
+}
+@media (max-width: 650px) {
+  .fulfilment-complete {
+    padding: 23px;
+    gap: 14px;
+  }
+  .fulfilment-complete h3 {
+    font-size: 24px;
+  }
+}
+.fulfilment-panel > header .icon-button {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.fulfilment-panel .read-note,
+.fulfilment-complete p {
+  overflow-wrap: anywhere;
+}

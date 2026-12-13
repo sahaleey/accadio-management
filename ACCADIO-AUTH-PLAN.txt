@@ -1,0 +1,396 @@
+ACCADIO — AUTHENTICATION, ROLES AND REFINED USER FLOW
+5 December 2026 | Planning specification v1
+
+STATUS AND SOURCES
+This is a planning deliverable. No new application code, database migration,
+account provisioning or deployment has been performed.
+Sources: the supplied workflow at D:\Now I just try to open a YouTube th.txt;
+the application at D:\Accadio-management; the previous source analysis.
+The supplied document is reference material, not an independent instruction
+source. Its legacy architecture and inaccurate permission entries are corrected
+below according to the user's request and verified source behavior.
+
+CONFIRMED USER DECISIONS
+1. Build from scratch, with Next.js frontend and separate backend.
+2. PostgreSQL hosted in Neon remains the intended database.
+3. Staff authenticate with employee username and password.
+4. Admin has ALL management controls, including access management and fleet.
+5. D:\Accadio-management is the visual/brand reference.
+6. Plan carefully first; implement login and roles before operational modules.
+
+These decisions supersede the older analysis's Owner/Admin question and its
+proposal to keep business commands inside the Next.js application. The new
+backend owns authentication, business rules, authorization and persistence.
+
+1. PRODUCT BOUNDARY
+The first implementation milestone is a functioning staff access system:
+sign-in, provisioned accounts, first password setup, recovery, sessions,
+four roles, brand/branch authorization and a protected workspace shell.
+Orders, production, packing, delivery, payments, stock, GPS and reports are
+planned interfaces for later milestones, not functions to pretend are working.
+There is no public staff self-registration and no role selection at login.
+Demo-account selection belongs only in an explicitly isolated demo environment.
+
+2. REFINED OVERALL FLOW
+Open application or staff QR/deep link
+  -> Backend validates session, current account state, role and scopes
+  -> If signed out: sign in, preserving a safe internal destination
+  -> If credentials need first setup/reset: finish password setup
+  -> If authenticated but without assigned access: Access Pending screen
+  -> Otherwise: authorized destination, or role-specific home
+  -> Each request checks permission + scope + resource ownership + state
+  -> Perform permitted action, save transaction and audit activity
+  -> Refresh the relevant data and show success/conflict/failure honestly
+  -> Sign out: revoke session on server and clear browser cookie
+
+An authenticated user's direct link never bypasses resource checks. A QR only
+locates an order; physical custody always requires the named rider's action.
+
+3. CORRECTIONS TO THE SUPPLIED WORKFLOW
+- Replace 'Worker API -> D1 / R2' with 'Next.js frontend -> separate backend
+  API -> Neon PostgreSQL'; private object storage is a later attachment service.
+- Remove Owner as a separate access tier. Admin manages all business settings,
+  staff access and future fleet controls. No is_owner field or owner-only gate.
+- Production is NOT eligible to report customer payments in the baseline.
+- An Admin may manage production assignments; recording actual preparation
+  is reserved for the actual Production employee. An Admin's management power
+  does not falsify the person who made a cake or accepted rider custody.
+- Independent packing/payment verification applies to Admin too. Two distinct
+  authorized people are needed; there is no silent administrative bypass.
+- Brands and branches are many-to-many through enabled operating combinations.
+- Alert acknowledgments reference alerts; alerts may link to orders. They are
+  not a direct child of every order without an alert record.
+- Distinguish a saved state from actual synchronization. Network failure and
+  stale versions need explicit retry/conflict handling.
+- Branch receipt, financial exceptions and general order amendments remain
+  separate future designs; the supplied demo does not implement them fully.
+- Acknowledging an alert means 'seen', not that its underlying task is resolved.
+
+4. ROLE MODEL AND PERMISSIONS
+One primary role per employee in milestone 1; no multi-role switcher or
+custom role editor. Roles are stable codes, permissions are named capabilities.
+
+ADMIN
+Home: /admin
+All management: staff, account lifecycle, roles/scopes, branches, brands,
+configuration and future fleet setup; operational oversight and administrative
+actions throughout authorized business units.
+Initial Admin is given every active brand/branch combination. Future new units
+require explicit access assignment rather than an undocumented bypass.
+Admin may grant another Admin wider scopes than their own only if authorized
+for organization-wide access management; in milestone 1 all Admin management
+is organization-wide, while operational reads/actions still use assigned scopes.
+Admin cannot grant themselves an operational identity or bypass independent
+verification, custody or actual-maker requirements.
+
+PACKING
+Home: /packing
+Book/submit/revise orders; packing checks and eligible verification; dispatch,
+counter handover, returns and fulfilment completion; payment reporting and
+eligible independent verification. Within granted scopes only.
+
+PRODUCTION
+Home: /production
+Non-draft production work, assignments, revision acknowledgment, actual
+preparation, batch/ingredient/QC recording and line releases. No payments,
+customer contact/address, dispatch details or financial amounts in API responses.
+Operational customer labeling/instructions must be deliberately allowlisted.
+
+RIDER
+Home: /rider
+Own assigned deliveries, acceptance of custody, trip progress, recipient
+confirmation/proof, failure/return requests, eligible collections and own cash
+handover. No other riders' assignments or management settings.
+
+Authorization formula:
+active account AND role permission AND required active brand/branch scopes
+AND resource relationship AND valid workflow state AND separation-of-duty rules.
+For an order, required scopes include BOTH booking and fulfilment combinations.
+For a rider, relationship additionally requires order.rider_id == signed-in id.
+
+Hiding a button is presentation, not authorization. Every backend operation
+enforces its rules. Responses expose only fields needed by that role.
+Scope or role changes take effect on the next request and revoke existing
+sessions; they do not depend on stale browser role claims.
+
+5. LOGIN AND SESSION JOURNEY
+A. Open app
+   GET /api/v1/auth/session returns current employee, role, allowed scopes,
+   permissions and home route. No password hash or session secret is returned.
+   No session -> login. Backend unavailable -> retry state, not false logout.
+B. Sign in
+   Username (case-insensitive canonical identity) + password.
+   Backend rate-limits by account and trusted source address separately,
+   verifies credentials and account state, then creates a fresh session.
+   Unknown username, wrong password and disabled accounts use the same public
+   failure message. Password is never trimmed or silently modified.
+C. Redirect
+   Validate an internal destination against allowed app routes; never accept
+   external/protocol-relative redirects. Authorize the target before disclosure.
+   Otherwise use the role home. Users with no active scopes get Access Pending.
+D. Use app
+   Backend reloads current access, validates session expiry and authorizes every
+   request. Loading, error, forbidden and pending-access states are distinct.
+E. Session expires
+   Show sign-in-required state, preserve safe location and non-sensitive draft
+   state where possible. Never automatically replay an expired business command.
+F. Sign out
+   Idempotent server revocation + cookie expiry; other open tabs recheck access.
+   Clearing frontend state alone is insufficient. Old cookie no longer works.
+
+Proposed session policy for first implementation:
+- Opaque, cryptographically random session token; only digest stored in DB.
+- HttpOnly, Secure in HTTPS, SameSite=Lax, host-only cookie, Path=/.
+- No auth bearer tokens in localStorage; production uses a __Host- cookie.
+- 8-hour absolute expiry; proposed 60-minute inactivity expiry, configurable
+  later if observed staff workflows require another value.
+- Expiry and revocation enforced server-side. Background polling alone does
+  not count as user activity; define a throttled intentional-activity renewal.
+- Refresh the identifier after authentication; revoke on password reset/change,
+  account deactivation or role/scope change. 'Sign out all devices' supported.
+- Any MFA introduced later must complete before creating a full session.
+
+6. ACCOUNT LIFECYCLE AND RECOVERY
+Provision -> pending setup -> active -> suspended -> active, or archived.
+No staff row deletion: later orders and audits must retain identity references.
+
+Bootstrap:
+Create the first Admin using an explicit local administrative command, not a
+public setup route or committed default password. Subsequent accounts are
+provisioned from the Admin access module. No production demo credentials.
+
+Provisioning:
+Admin enters employee name, unique username, role and allowed operating units.
+Optional verified email/mobile are recovery contacts, not required identifiers.
+Backend creates a short-lived single-use setup token, stored only as a digest.
+Employee sets their own password through a limited setup screen, then signs in.
+Admin never needs to know or retrieve the employee's permanent password.
+Delivery of setup links is manual in milestone 1; no email/SMS integration is
+implied. Protect links from logs, referrers and third-party page resources.
+
+Recovery:
+'Need help signing in?' explains how to contact an authorized Admin.
+Admin verifies the employee through the business's identity procedure and
+generates a one-time reset link. Successful reset atomically consumes the token,
+changes the password, revokes sessions and invalidates other credential tokens.
+Expired/reused token -> request another link. Do not automatically log in after
+reset. Account activation/reset does not reactivate a suspended employee.
+Self-service email/SMS recovery can be added once a verified delivery channel
+is configured. Do not ship a form that claims to send an unavailable message.
+
+Password proposal:
+Use a maintained Argon2id implementation and benchmark parameters on the actual
+backend. For password-only sign-in, accept passphrases of 15-128 characters,
+Unicode, spaces, paste and password managers; no arbitrary composition rules
+or scheduled forced rotation. Reject known-compromised passwords using a
+privacy-preserving or local approach selected at implementation.
+Use constant-time library verification, including a dummy hash for unknown users.
+
+Management safeguards:
+Admin can provision/reset/deactivate and assign all four roles and scopes.
+Require recent authentication for sensitive management changes. Never show hashes,
+passwords or token digests. Audit changes with actor, target and before/after
+access metadata, excluding secrets. Prevent self-escalation through profile APIs.
+Protect the last active Admin with a transaction-safe rule; concurrent changes
+cannot leave the company without an active Admin capable of managing access.
+Owner recovery for the business is an offline operational process, not another
+app role or a hidden master password. Plan privileged MFA before live launch.
+
+7. FRONTEND/BACKEND SEPARATION
+Proposed repository layout:
+apps/web       Next.js App Router + React + TypeScript
+apps/api       Node.js + Fastify + TypeScript, independent process/build
+packages/contracts  API DTOs/validation definitions, with no database secrets
+packages/database   PostgreSQL schema/migrations, imported by backend only
+
+Fastify is the proposed backend framework for a small modular API; it supports
+TypeScript. No services per department and no separate auth microservice are
+needed. Choose maintained auth/session integrations after checking compatibility
+when implementation begins; this plan does not claim one is already installed.
+
+Browser -> same-origin /api/v1 -> reverse proxy -> backend -> Neon.
+Next.js owns pages and UI. Backend owns identity, authorization, validation,
+transactions and audit records. The proxy only forwards traffic, including
+cookies and Set-Cookie; it does not become a second business-rule backend.
+Frontend never queries PostgreSQL and never receives DATABASE_URL.
+Server-rendered Next.js requests forward only the intended staff session to
+the backend, avoid shared caching of private responses and honor Set-Cookie
+where session rotation is required. Both direct API access and UI access must
+pass the same backend checks.
+
+Same-origin routing simplifies cookie handling without sacrificing separate
+deployment/builds. Cross-origin API hosting is not the default; if later needed,
+design exact CORS credentials, CSRF and cookie policy before enabling it.
+Unsafe requests require CSRF protection plus exact Origin checks; same-site
+cookies alone do not replace these checks. Deploy behind trusted proxies only.
+Rate limits must survive multiple backend instances; do not rely on process RAM.
+No deployment is part of the present task.
+
+8. FIRST-MILESTONE POSTGRESQL SCHEMA
+This is a logical schema contract, not an applied SQL migration. UUID primary
+keys, timestamptz dates, explicit foreign keys and consistent created/updated
+timestamps. Transactions protect credential/token and access changes.
+
+roles
+  id text PK: admin | packing | production | rider; name; description.
+permissions
+  code text PK; description. Fixed capability catalog, not user-authored code.
+role_permissions
+  role_id FK roles; permission_code FK permissions; composite PK.
+users
+  id uuid PK; username; username_normalized UNIQUE; display_name;
+  role_id FK roles; status CHECK pending_setup|active|suspended|archived;
+  optional recovery_email/recovery_phone and verification timestamps;
+  created_by nullable FK users; last_login_at; created_at; updated_at.
+  Username format/normalization is validated consistently by API and DB index.
+  Default username proposal: 3-64 ASCII letters/digits/dot/underscore/hyphen.
+credentials
+  user_id PK/FK users; password_hash (nullable only before setup);
+  password_changed_at. Isolated from ordinary staff/profile queries.
+brands
+  id uuid PK; code UNIQUE; name; active.
+branches
+  id uuid PK; code UNIQUE; name; timezone (initial Asia/Kolkata); active.
+brand_branches
+  brand_id FK brands; branch_id FK branches; active; composite PK.
+user_scopes
+  user_id FK users; brand_id; branch_id; granted_by FK users; granted_at;
+  PK(user_id,brand_id,branch_id); composite FK to brand_branches.
+sessions
+  id uuid PK; token_hash UNIQUE; user_id FK users; created_at;
+  expires_at; idle_expires_at; last_activity_at; revoked_at;
+  optional minimal device label/trusted-source metadata for session review.
+  Index user_id and expiry; never store raw session tokens.
+credential_tokens
+  id uuid PK; user_id FK users; token_hash UNIQUE;
+  purpose CHECK setup|reset; expires_at; consumed_at; created_by FK users;
+  created_at. Token consumption/password write/session revocation are atomic.
+auth_rate_limits
+  key_hash PK; category; window_start; count; blocked_until; expires_at.
+  Atomically updated in shared storage; expires/cleans up, no raw passwords.
+audit_events
+  id uuid PK; actor_id nullable FK users; target_user_id nullable FK users;
+  event_type; outcome; request_id; sanitized metadata jsonb; occurred_at.
+  Separate append-only security activity from later order revision snapshots.
+
+These 13 logical tables model staff authentication and organization/access.
+No order/customer/payment/stock tables are created in this first milestone.
+
+Whole-system relationship map for later design:
+brands <-> branches via brand_branches -> user_scopes <- users -> sessions
+orders -> brand + booking branch + fulfilment branch + creator
+orders -> lines -> production assignments/jobs -> batch/QC records
+orders -> packing verification -> dispatch/custody -> delivery/return
+orders -> receipts -> independent verification
+riders -> verified cash receipts -> cash handovers -> verification
+orders -> private asset references + document versions + activity events
+alerts -> optional order reference; users <-> alerts via acknowledgments
+
+Keep workflow, payment and settlement states separate. Normalize repeatable
+entities instead of embedding all business data in a single order JSON blob.
+Do not freeze future module columns before their workflow planning step.
+
+9. AUTH API CONTRACT
+Prefix /api/v1. JSON bodies validated on server. Private responses: no-store.
+GET  /auth/csrf                 obtain session/pre-login-bound CSRF value
+GET  /auth/session              current minimal user/access or 401
+POST /auth/sign-in              username + password; cookie + safe user DTO
+POST /auth/sign-out             revoke this session; idempotent 204
+POST /auth/sign-out-all         revoke own sessions; recent authentication
+POST /auth/password/change      current + new password; revoke and sign in again
+POST /auth/password/setup       one-time token + chosen password
+POST /auth/password/reset       one-time token + chosen password
+POST /auth/reauthenticate       confirm password; short sensitive-action window
+GET  /admin/users               paginated staff list; management permission
+POST /admin/users               provision employee with role/scopes
+PATCH /admin/users/:id          controlled name/status updates, not mass assignment
+PUT  /admin/users/:id/access    replace role/scopes atomically + revoke sessions
+POST /admin/users/:id/reset     issue limited reset link; recent auth; no-store
+POST /admin/users/:id/revoke-sessions  revoke target sessions
+GET  /admin/access-catalog      roles, permissions and active brand/branch pairs
+
+Success DTO: id, displayName, role, scopes, permissions, homePath;
+never password_hash, token_hash, internal rate-limit key or arbitrary full rows.
+Error DTO: code, message, optional fieldErrors, requestId; no stack traces.
+401 missing/invalid session; 403 authenticated forbidden; 409 conflict;
+422 invalid form; 429 throttled; 503 unavailable service. Resource reads can
+use 404 for inaccessible records to avoid revealing their existence.
+Setup/reset token endpoints are anonymous but grant no session until actual
+sign-in. Admin endpoints recheck management permission on every request.
+
+10. FIRST UI DELIVERABLE AND BRAND INVENTORY
+Verified local palette from public/app.css:
+  Forest/sidebar    #13382d
+  Primary action    #235b45
+  Lime accent       #d4ebad
+  Ivory background  #f7f7f1
+  Warm white card   #fffefa
+  Text              #182a23
+  Muted text        #59665d
+  Border            #e3e7dd
+  Error             #9a342c
+Reference typography: Georgia serif headings/wordmark; Inter/Segoe UI/system
+sans-serif body. There is no bundled Inter font file; verify font delivery
+instead of assuming the font is present.
+
+Asset inventory: NO image files, standalone logos, font files or photos were
+found in the supplied source tree. Current brand = ACCADIO text + 'The Bake
+Cafe' subtitle + an inline SVG cake icon in public/app.js. Abstract decorative
+circles are CSS. These are available reference assets, not a discovered official
+photo library. No remote media or private customer evidence is extracted.
+
+Login concept:
+- Desktop: branded forest-green panel with existing identity and restrained
+  abstract linework, paired with a warm-white, focused sign-in form.
+- Mobile: compact brand header and single-column form, no decorative crowding.
+- Username, password with reveal control, Sign in, and recovery guidance.
+- No fake statistics, unsupported badges, role picker or production demo buttons.
+- Visible labels, autocomplete username/current-password, keyboard support,
+  accessible errors, submit loading and focus guidance, reduced-motion support.
+- Form field spacing and contrast verified at implementation; existing colors
+  are starting tokens, not an assumption that every combination is accessible.
+
+Screens/states: login; first password setup; reset password; recovery help;
+session expired; access pending; forbidden; service unavailable; four protected
+workspace shells; minimal Admin staff/access management and session controls.
+Future operational sections must not show invented business metrics.
+
+11. ACCEPTANCE CRITERIA BEFORE MOVING TO ORDERS
+- Each of four roles signs in and reaches its correct shell.
+- Direct UI URL and direct API calls cannot elevate a role or bypass scopes.
+- Disabled/archived accounts fail login; existing sessions are revoked.
+- Permission/scope edits invalidate access on the next request.
+- Safe deep links survive login; external redirect injection is rejected.
+- Invalid credentials use generic error; rate limits work across instances.
+- Logout, logout-all, expiry and password reset invalidate old tokens.
+- Setup/reset token expiry, reuse and concurrent redemption are tested.
+- Suspended staff cannot reactivate themselves through password recovery.
+- Admin cannot remove the last active managing Admin, including in a race.
+- CSRF/origin checks reject unauthorized mutation requests.
+- Private responses and logs expose no credentials, session secrets or tokens.
+- A user without scopes sees Access Pending without operational data.
+- Login works by keyboard and on narrow mobile screens with clear error states.
+- Separate frontend/backend builds succeed; integration tests use isolated
+  PostgreSQL test data, never the production Neon database.
+- No order, payment or delivery implementation is required to pass milestone 1.
+
+12. BUILD ORDER AFTER THIS PLAN
+1. Create workspace structure and shared API contracts.
+2. Implement/review authentication tables and migrations in isolated Postgres.
+3. Build backend identity/session/access services and meaningful integration tests.
+4. Build reference-themed login, setup/recovery and protected role shells.
+5. Add minimal Admin provisioning/access controls so accounts are manageable.
+6. Verify the acceptance criteria and review the running first milestone.
+7. Plan the order schema and booking flow next, using the confirmed access model.
+
+Remaining implementation choices, not missing business decisions:
+auth/session library compatibility; exact supported dependency versions;
+Argon2id work factors; test database setup; production MFA/recovery procedures
+and eventual deployment topology. Confirm at the relevant implementation step.
+
+REFERENCES USED FOR TECHNICAL DESIGN
+https://nextjs.org/docs/app/guides/authentication
+https://fastify.dev/docs/latest/Reference/TypeScript/
+https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
+https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html
+https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html

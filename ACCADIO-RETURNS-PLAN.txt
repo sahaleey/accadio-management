@@ -1,0 +1,30 @@
+ACCADIO — DELIVERY EXCEPTIONS AND RETURNS
+Milestone 8. Rider and Packing/Admin UI with server-side transitions.
+
+Only the current assigned rider reports failure from assigned/picked_up/out/
+arrived, with category and reason. No GPS freshness requirement for reporting
+failure or requesting return: GPS failure must not prevent truthful reporting.
+Normal custody/trip actions retain GPS gates. Failures invalidate handover codes.
+Delivered work cannot be failed through this workflow.
+
+Before custody: Packing/Admin may withdraw or reassign a failed assignment with
+reason and existing eligibility checks. Old rider access is revoked; historical
+failure evidence is retained. After custody: reassignment/withdrawal remains
+blocked. Rider requests return with reason; this does not itself transfer goods.
+Packing/Admin physically inspects and confirms condition and notes, including
+damaged/partial/missing goods. Record named inspector/time. Rider cannot inspect
+their own return. Return inspected is terminal for this milestone, with no
+automatic redelivery, stock adjustment, cancellation, refund or cash settlement.
+
+Every write locks actor and order, reauthenticates/scopes, checks expected version
+and deduplicates actor/request/payload. No current state is changed by a replay.
+Assignment stores structured historical failure/return/inspection evidence. Rider
+sees only their current assignment; no financial/private-data expansion. Active
+exception orders appear in Admin fleet and role list filters. Both interfaces
+show next responsibility and never imply that requesting a return means received.
+
+Migration 008 extends status and assignment evidence with relational constraints.
+Verify role/ownership denial, mandatory reasons, state order, both custody paths,
+concurrent/replayed commands, no GPS requirement for exception reporting, code
+invalidation, preserved money and history; test mobile workflow on disposable data.
+Preserve local data with a stopped-DB backup. No deployment or real SMS changes.

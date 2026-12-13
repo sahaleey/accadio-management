@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "npm run build",
+  "outputDirectory": "public",
+  "functions": { "api/index.mjs": { "maxDuration": 60 } },
+  "rewrites": [{ "source": "/api/v1/:path*", "destination": "/api/index" }],
+  "crons": [{ "path": "/api/v1/internal/maintenance", "schedule": "0 2 * * *" }]
+}

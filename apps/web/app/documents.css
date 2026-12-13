@@ -1,0 +1,315 @@
+.document-page {
+  min-height: 100vh;
+  padding: 24px;
+  background: #edf1eb;
+  color: #182a23;
+}
+.document-controls {
+  max-width: 900px;
+  margin: 0 auto 22px;
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.document-controls .field {
+  margin: 0;
+}
+.document-controls p {
+  width: 100%;
+  font-size: 13px;
+  color: #59665d;
+}
+.document-sheet {
+  width: 210mm;
+  max-width: 100%;
+  margin: 0 auto;
+  background: white;
+  padding: 12mm;
+  box-shadow: 0 5px 28px #10251d16;
+  font-family: "DM Sans Variable", "Nirmala UI", Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.document-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  border-bottom: 2px solid #235b45;
+  padding-bottom: 18px;
+  margin-bottom: 18px;
+}
+.document-brand {
+  color: #235b45;
+  font-weight: 750;
+  letter-spacing: 0.03em;
+}
+.document-heading h1 {
+  font-family: Georgia, "Nirmala UI", serif;
+  font-size: 30px;
+  line-height: 1.2;
+  margin: 9px 0;
+}
+.document-heading p {
+  font-size: 12px;
+  color: #59665d;
+}
+.document-number {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.document-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 22px;
+  margin: 18px 0;
+}
+.document-facts > div {
+  min-width: 0;
+}
+.document-facts dt {
+  font-size: 11px;
+  color: #59665d;
+}
+.document-facts dd {
+  margin: 3px 0 0;
+  overflow-wrap: anywhere;
+}
+.document-recipient {
+  margin: 20px 0;
+  overflow-wrap: anywhere;
+}
+.document-recipient h2,
+.document-qr h2 {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.document-table {
+  width: 100%;
+  min-width: 0;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 12px;
+}
+.document-table th,
+.document-table td {
+  padding: 10px 7px;
+  border-bottom: 1px solid #dce3d8;
+  vertical-align: top;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  color: #182a23;
+}
+.document-table th {
+  background: #f2f5ee;
+  font-size: 11px;
+}
+.document-table th:first-child {
+  width: 49%;
+}
+.document-table th:nth-child(2) {
+  width: 10%;
+}
+.document-table small {
+  display: block;
+  margin-top: 5px;
+  font-size: 11px;
+  white-space: pre-wrap;
+}
+.document-money {
+  margin: 20px 0 20px auto;
+  max-width: 360px;
+}
+.document-money > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 6px 0;
+}
+.document-money dd {
+  margin: 0;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.document-money > div:last-child {
+  font-weight: 750;
+  font-size: 18px;
+  border-top: 2px solid #235b45;
+  margin-top: 8px;
+  padding-top: 10px;
+}
+.document-footnote,
+.document-footer {
+  font-size: 11px;
+  color: #59665d;
+}
+.document-footer {
+  border-top: 1px solid #dce3d8;
+  margin-top: 24px;
+  padding-top: 12px;
+  overflow-wrap: anywhere;
+}
+.document-qr {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding-top: 18px;
+  border-top: 1px solid #dce3d8;
+  break-inside: avoid;
+}
+.document-qr img {
+  width: 180px;
+  height: 180px;
+  flex: none;
+  image-rendering: pixelated;
+}
+.document-handover-url {
+  overflow-wrap: anywhere;
+  display: block;
+  margin-top: 8px;
+  font-size: 10px;
+}
+.document-link-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.document-link-grid > article {
+  border: 1px solid var(--line);
+  padding: 18px;
+  border-radius: 10px;
+}
+.document-link-grid h3 {
+  margin-bottom: 10px;
+}
+.handover-entry {
+  max-width: 620px;
+  margin: 10vh auto;
+  padding: 30px;
+  display: grid;
+  gap: 22px;
+}
+.document-unavailable {
+  max-width: 700px;
+  margin: 40px auto;
+  padding: 24px;
+  background: white;
+}
+.document-thermal .document-sheet {
+  width: 76mm;
+  padding: 3mm;
+  font-size: 11px;
+}
+.document-thermal .document-heading {
+  display: block;
+}
+.document-thermal .document-heading h1 {
+  font-size: 21px;
+}
+.document-thermal .document-facts {
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+.document-thermal .document-table th,
+.document-thermal .document-table td {
+  padding: 5px 2px;
+  font-size: 10px;
+}
+.document-thermal .document-table small {
+  font-size: 10px;
+}
+.document-thermal .document-table th:first-child {
+  width: 43%;
+}
+.document-thermal .document-money {
+  max-width: none;
+  font-size: 11px;
+}
+.document-thermal .document-money > div:last-child {
+  font-size: 14px;
+}
+.document-thermal .document-qr {
+  display: block;
+  text-align: center;
+}
+.document-thermal .document-qr img {
+  width: 170px;
+  height: 170px;
+  margin: auto;
+}
+.document-thermal .document-facts dt {
+  font-size: 10px;
+}
+.document-thermal .document-footer,
+.document-thermal .document-footnote {
+  font-size: 9px;
+}
+@media (max-width: 700px) {
+  .document-page {
+    padding: 15px;
+  }
+  .document-sheet {
+    padding: 18px;
+  }
+  .document-heading {
+    flex-direction: column;
+  }
+  .document-facts {
+    grid-template-columns: 1fr;
+  }
+  .document-qr {
+    flex-direction: column;
+  }
+  .document-link-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media print {
+  html,
+  body {
+    min-width: 0 !important;
+    background: white !important;
+  }
+  .skip-link,
+  .document-controls,
+  .document-page > .notice {
+    display: none !important;
+  }
+  .document-page {
+    padding: 0 !important;
+    background: white;
+    min-height: 0;
+  }
+  .document-sheet {
+    width: 100%;
+    max-width: none;
+    padding: 0;
+    box-shadow: none;
+    margin: 0;
+    font-size: 11pt;
+  }
+  .document-thermal .document-sheet {
+    width: 76mm;
+    padding: 3mm;
+    max-width: 100%;
+  }
+  .document-table thead {
+    display: table-header-group;
+  }
+  .document-table tr,
+  .document-facts > div {
+    break-inside: avoid;
+  }
+  .document-table th {
+    print-color-adjust: exact;
+  }
+  .document-heading,
+  .document-footer {
+    break-inside: avoid;
+  }
+  a {
+    text-decoration: none;
+    color: inherit;
+  }
+}

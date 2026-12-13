@@ -1,0 +1,32 @@
+ACCADIO — RIDER ASSIGNMENT AND PHYSICAL CUSTODY
+Milestone 5: frontend and backend.
+
+Packing-verified delivery -> Packing/Admin assigns active scoped rider with
+recipient/address and vehicle/box confirmations -> assigned rider sees job in
+My deliveries -> assigned rider physically checks cakes/boxes and accepts custody.
+Assignment is not physical handover or delivery completion.
+
+Require current independent Packing verification and every current maker release.
+Only delivery orders qualify. Pickup/branch handover comes later. Unpaid orders
+qualify. Show current verified-receipt balance separately from the historical
+assignment amount-due snapshot; no payment or customer collection is recorded.
+
+Reassignment requires a reason and new physical dispatch confirmations. Withdrawal
+before custody requires a reason, revokes rider access and returns to verified
+so Packing may hold/recheck. After custody, reassignment, withdrawal, hold and
+Production reopening are blocked. Admin cannot accept custody for a rider.
+Post-custody exceptions need the later failure/return flow.
+
+All reads/writes enforce current active brand and both branches, rider ownership,
+permissions, versions and retry deduplication. Lock actor, parent and assignee.
+Keep historical assignments. Dedicated Rider DTOs expose recipient/address,
+delivery notes, cake/box summary, vehicle, assignment identity, current due and
+assignment snapshot; exclude prices, receipts/references, private/production
+notes, design assets, other jobs and unrelated history. Collect no GPS.
+
+Migration 005 adds assignment records, custody/withdrawal constraints, a unique
+current assignment and assigned/picked_up states. Existing order pages gain
+dispatch controls/history. Rider gets a paginated mobile list/detail, telephone
+link, refresh and physical receipt form. No fake trip/arrival/delivery/proof,
+invoice or cash collection actions. Verify isolated API and browser workflows,
+both builds and typechecks; back up and migrate stopped local DB. No deployment.

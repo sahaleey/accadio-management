@@ -1,0 +1,447 @@
+ACCADIO: SOURCE ANALYSIS AND REBUILD VISION
+Reviewed: 4 December 2026
+Reference: D:\Accadio-management
+Target workspace: D:\accadio-redesign
+Stage: discovery only; no replacement application has been implemented.
+
+1. PRODUCT UNDERSTANDING
+
+The supplied application is an internal bakery/cafe operations system focused
+on cake fulfilment. It is not a hotel management system. It is also not yet a
+complete restaurant management system or a public customer ordering website.
+
+The source identifies three brands:
+- ACCADIO - The Bake Cafe
+- Caramello Cakestry
+- Lavanya Bakery
+
+Seeded branches are ACCADIO Central Kitchen, Caramello Demo Counter and
+Lavanya Demo Counter. These names, people, orders and balances are fictional
+demo data. Confirm the real business structure before importing them.
+
+The core business process is:
+Book -> submit -> produce -> check -> independently verify -> hand over ->
+deliver/receive -> complete. Collection and cash settlement run separately.
+
+The user's requested direction is a professional restaurant management
+platform using Next.js and PostgreSQL hosted by Neon, deployed later.
+The bakery workflow is an established baseline. Wider restaurant features
+require explicit scope decisions because the reference does not specify them.
+
+2. REVIEW COVERAGE AND EVIDENCE
+
+All 20 tracked files were inventoried. Application HTML, CSS, browser JS,
+server JS, SQL, tests, build scripts, README and configuration were inspected.
+No AGENTS.md was found in either project or at D:\AGENTS.md.
+
+Main sources:
+- public/index.html: document shell, metadata, loading state and dialog host.
+- public/app.js: all screens, forms, role menus, filters and API interaction.
+- public/app.css: visual system, responsive layouts and print formatting.
+- src/worker.js: HTTP routes, upload access and security headers.
+- src/auth.js: passwords, login throttling, sessions and logout.
+- src/orders.js: permissions, order lifecycle, alerts and payment actions.
+- src/shared.js: validation, date handling and monetary calculations.
+- src/print.js: invoice, internal slip and handover QR.
+- src/demo.js: brands, branches, staff and fictional order scenarios.
+- drizzle/0001_core.sql: actual persisted schema.
+- tests/workflow.test.mjs: integration acceptance checks.
+- README.md: checkpoint limitations and intended future modules.
+- package.json/package-lock.json: dependencies and commands.
+- scripts/build.mjs, scripts/dev.mjs: bundling and local runtime.
+- wrangler.jsonc, .openai/hosting.json: existing hosting bindings.
+- drizzle/meta/_journal.json and .gitignore: migration/working-file metadata.
+
+Validation performed:
+- npm ci --no-audit --no-fund completed.
+- npm test completed: 7 tests passed, 0 failed. This is one parent test with
+  six subtests using a fresh local Miniflare D1 database and R2 bucket.
+- Source repository git status remained clean after validation.
+- This review does not claim browser visual QA, physical printer testing,
+  Android/GPS validation, hosted performance testing or production readiness.
+- Dependencies and ignored build outputs were generated locally for testing.
+  No source changes, deployment, hosted database creation or messaging occurred.
+
+3. CURRENT TECHNOLOGY
+
+Frontend: plain HTML, CSS and JavaScript; a single-page app built with template
+strings, DOM event delegation and a shared modal dialog.
+Backend: JavaScript Cloudflare Worker, bundled using esbuild.
+Database: Cloudflare D1 (SQLite), not PostgreSQL.
+Files: private Cloudflare R2 bucket, not local public image files.
+QR generation: qrcode-generator.
+Updates: workspace polling every 20 seconds, not push notifications.
+Runtime requirement in package.json: Node >=22.13; review used Node 24.20.0.
+
+The drizzle directory contains raw SQL and journal metadata; the application
+does not currently use Drizzle ORM at runtime.
+
+4. IDENTITIES, AUTHORIZATION AND ADMIN CONTROL
+
+Four database roles exist: admin, packing, production, rider. Owner is an
+additional is_owner flag on an admin account, not a fifth database role.
+There are nine demo identities: one owner, one ordinary admin, two packing
+employees, two production employees and three individually identified riders.
+
+Owner:
+- Scoped administrative workspace, orders, payments, delivery and reports.
+- The only designation allowed to access the fleet setup endpoint.
+- Still subject to independent verification and operational identity rules.
+
+Ordinary Admin:
+- Can book and submit orders, accept production, assign makers, manage packing,
+  verify another person's checks/payments, assign riders, inspect returns and
+  complete fulfilment within assigned brand/branch scopes.
+- Cannot access fleet setup.
+- Cannot impersonate the actual maker, accept rider custody, perform rider
+  delivery transitions or report a rider's cash handover.
+
+Packing:
+- Booking, design upload, submission, inscription revisions and packing holds.
+- Packing checks and independent verification by another authorized account.
+- Dispatch, counter/branch handover, return inspection and completion.
+- Receipt reporting and independent payment/handover verification.
+
+Production:
+- Sees non-draft scoped orders; accepts work, assigns/reassigns makers,
+  acknowledges changes, records actual maker/batch/ingredient notes and QC.
+- Releases individual lines; all lines must be released before packing.
+- Cannot book orders, verify money or access delivery proof.
+- Supervisor and maker share one technical role; no separate supervisor policy.
+
+Rider:
+- Only own assigned orders within authorized scopes.
+- Accepts custody, starts trip, marks arrival, confirms recipient and can
+  attach proof, report failure and request a return.
+- Reports customer collections and own cash handovers after custody.
+- Cannot see other riders' orders, pack, verify payments or print documents.
+
+Scope enforcement requires access to BOTH booking and fulfilment branches for
+the order's brand. Admin and Owner do not automatically bypass these scopes.
+
+Design decision: interpret the request for a prominent Admin as broad business
+visibility and controlled administration. Decide whether to retain a distinct
+Owner/Super Admin for tracking, identity management and sensitive settings.
+Do not silently remove actual-maker identity or independent verification.
+
+5. SCREEN INVENTORY
+
+Common: staff sign-in, demo account chooser, role workspace, refresh, sign-out,
+brand/fulfilment-branch filters, alerts, order detail and activity history.
+
+Admin: Overview; Orders; Delivery; Receivables & Cash; Reports & Analytics;
+Alerts; Business Settings. Owner additionally sees fleet setup access.
+Packing: Packing Home; Order Queue; Dispatch; Packing Reports; Alerts.
+Production: Production Home; Production Sheet; Branch Orders;
+Production Reports; Alerts.
+Rider: Rider Home; My Deliveries; Shift & GPS; Cash Settlements;
+Reports & Analytics; Alerts.
+
+Order detail includes status, revision, due time, creator, acceptance,
+maker assignments, line specifications, role-specific actions, funds,
+documents, private attachments and audit events as permitted.
+
+Search/report controls: order/customer/cake search, due date or date range,
+status; production additionally has weight and due-by time.
+Current reports are filtered operational tables and a few aggregate cards,
+not accounting or business intelligence reports.
+
+6. BOOKING DATA AND VALIDATION
+
+Order fields:
+- Brand, booking branch, fulfilment branch.
+- Type: delivery, counter pickup or branch order.
+- Customer/ordering name, recipient (defaults to customer), contact.
+- Delivery address, landmark/map-pin text, private instructions.
+- Due date and time; design-order and bulk-order reminder flags.
+- Delivery charge, discount, optional reported advance, method/reference.
+
+Each order has 1-12 cake lines. Each line records flavour, weight text,
+quantity (1-500), unit price, shape/type, design, exact inscription,
+accessories and packaging. Later it gains assigned/actual maker, batch,
+ingredient usage text, readiness and quality release time.
+
+Address is required for delivery. Contact is not required. Weight, flavour,
+ingredients and packaging are free text, not catalog/recipe references.
+Money is integer paise; UI displays INR. A discount cannot make the total
+negative. Unicode text, including Malayalam inscriptions, is supported.
+Operational dates use Asia/Kolkata.
+
+A same-brand/booking-branch/customer/date match warns of a possible duplicate;
+an employee may explicitly confirm it. This is a heuristic, not customer identity.
+Creation/action request IDs support retry without duplicating the same action.
+Order version detects stale concurrent edits; revision tracks specification changes.
+
+7. ORDER LIFECYCLE AND EXCEPTIONS
+
+Delivery path:
+draft -> submitted -> preparing -> ready -> verified -> assigned -> picked_up
+-> out -> arrived -> delivered -> completed.
+
+Packing checks occur while status remains ready. A DIFFERENT packing/admin
+employee verifies the current revision, which changes status to verified and
+enables invoice/packing-slip access.
+
+Pickup and branch paths:
+verified -> staff-confirmed recipient handover -> delivered -> completed.
+Branch orders currently use this simple handover; no partial receiving ledger.
+
+Production details:
+- Acceptance is attributed to a named employee.
+- Maker assignment is per line; reassignment requires a reason.
+- Actual maker must be a Production account; another maker may record work
+  with a reason if different from the assigned employee.
+- Batch, ingredient notes and QC confirmation are required for release.
+- Releasing one of several lines does not release the whole order.
+
+Corrections:
+- Only inscription amendment is implemented, not general order editing.
+- Reason required; revision increments, changed line becomes unready,
+  previous packing checks clear.
+- Previously accepted work returns to preparing and requires Production
+  acknowledgment before work can continue.
+- Ready orders can be held; Production selects a line to reopen for correction.
+
+Dispatch:
+- Assign only a verified delivery order to an active scoped rider.
+- Confirm delivery/customer details and vehicle/box checks; record vehicle text
+  and collectible balance snapshot.
+- Reassignment requires a reason and is blocked once custody was accepted.
+- QR opens an authenticated order; scanning does not itself transfer custody.
+
+Failure/return:
+- Rider may report failure before or after pickup, with a reason.
+- With custody: failed -> return_pending -> packing-inspected returned.
+- Failure before custody allows reassignment.
+- Returned is terminal in this checkpoint; no implemented refund, disposal,
+  restock, redelivery or replacement workflow.
+- There is no cancellation status or cancellation workflow.
+
+8. PAYMENTS AND RIDER SETTLEMENT
+
+Supported recorded methods: cash, UPI, bank, card and prepaid. These are manual
+ledger entries; there is no payment gateway, bank reconciliation or provider check.
+
+Receipt: reported -> independently verified. Only verified receipts reduce due.
+Handover: rider reports all/part of verified cash -> independently verified.
+Only verified handovers reduce rider cash held. Pending handovers limit another
+handover so cash cannot be reported twice. Non-cash references are unique per
+method across the company. Reporter cannot verify their own entry.
+
+Total = sum(quantity x unit price) + delivery charge - discount.
+Customer due = total - verified receipts.
+Rider cash held = verified rider cash collections - verified cash handovers.
+Fulfilment completion is intentionally independent of payment completion.
+
+Example supplied in README: a customer can owe Rs 1,000 on a completed order.
+Another order is fully paid while its rider still holds Rs 150 after a
+verified Rs 250 partial handover.
+
+Missing: rejection/correction of pending receipts, reversals, refunds, credit,
+write-offs, payment adjustments, shift-wide settlement and exception review.
+
+9. ALERTS, FILES AND PRINTING
+
+Alerts: ready for packing; revised specifications awaiting acknowledgment;
+design/bulk order due in exactly two calendar days; overdue fulfilment;
+failed/pending-return deliveries; Admin cash held over 48 hours after delivery.
+Acknowledgment is per staff member and repeat-safe. Some alert IDs include
+order revision. Alerts are calculated on workspace reads, not scheduled jobs.
+The addBusinessDays function adds calendar days; it does not skip holidays
+or weekends. Audible readiness alerts require a user gesture and open browser.
+
+Evidence: private design/delivery JPEG, PNG or WebP, maximum 4 MiB, basic
+signature validation and authenticated access. Production sees design only;
+riders see delivery only for own orders. Photo proof is optional; recipient
+name and staff confirmation are sufficient in the current system.
+No OTP/signature verification, retention policy, virus scan or asset lifecycle UI.
+
+Customer invoice: brand/booking branch, document/order number, due time,
+customer, priced lines, charges, discount, total, verified receipts and balance.
+Internal slip: operational specifications, batches, maker/packer/verifier,
+rider/custody details, instructions, revision and staff handover QR.
+Browser A4 and 76mm content-width thermal layouts exist. Browser print/save
+as PDF is not a dedicated PDF export. Documents are generated from current
+order data, not immutable historical snapshots.
+
+10. DATABASE AND API MAP
+
+Tables (12): branches, brands, staff, staff_scopes, sessions, login_attempts,
+orders, audit_events, payment_events, evidence, demo_ready,
+alert_acknowledgements.
+
+Most order detail is in one JSON state field: lines, specifications,
+production, checks, dispatch and delivery. There are no separate customer,
+product, recipe, inventory, supplier, device, shift or tracking tables.
+
+Public/auth routes:
+GET /api/demo; POST /api/sign-in; POST /api/sign-out.
+Authenticated routes:
+GET /api/me; GET /api/workspace; POST /api/orders;
+GET /api/orders/:id; POST /api/orders/:id/actions;
+POST /api/orders/:id/evidence?kind=design|delivery;
+GET /api/orders/:id/evidence/:evidenceId;
+POST /api/alerts/ack; GET /api/fleet (Owner only; setup response);
+GET /print/:id/invoice and /packing, optionally ?format=thermal.
+
+Action names: submit, accept, assign_maker, line_ready, revise, ack_revision,
+pack, verify, hold, release_hold, assign, reassign, accept_pickup, out, arrive,
+deliver, counter, fail, return_pending, return, complete, receipt, handover,
+verify_payment.
+
+11. SECURITY AND ENGINEERING FINDINGS
+
+Existing strengths:
+- Server-side role, branch and brand checks; rider ownership checks.
+- Password hashing; random session tokens stored hashed; eight-hour sessions.
+- HttpOnly/SameSite cookies; Secure on HTTPS; logout revocation.
+- Login throttling; cross-origin POST guards; parameterized SQL.
+- CSP, no-store responses, escaped HTML and upload type/size checks.
+- Version checks, atomic D1 batches, audit trails and idempotent action IDs.
+- Independent packing/payment verification and explicit custody identity.
+
+Gaps to address in rebuild:
+1. Production response omits line price and payment records but still exposes
+   deliveryCharge and discount in state. Define explicit safe response fields.
+   Customer name and instructions also remain; decide if operationally needed.
+2. Workspace caps orders at 250, newest due dates first, with client filtering.
+   Older records/metrics can disappear silently. Add server pagination, filters,
+   complete aggregations and alerts independent of the displayed page.
+3. One JSON order object and free-text lots cannot support reliable stock,
+   recipe consumption, cross-order traceability or comprehensive financial joins.
+4. Admin cannot provision staff/manage scopes through the app; settings and
+   fleet are placeholders. Privileged MFA, recovery and session/device controls
+   are absent. Demo mode intentionally publishes demo credentials when enabled.
+5. Dispatch collectible is a snapshot and may differ from balance after later
+   receipts. Display current due and the historical snapshot distinctly.
+6. A revision changes current printable content under an existing document
+   number. Define document versions, snapshots and correction policy.
+7. Pending payments lack rejection/void/reversal paths and can block another
+   report of that balance. Add auditable financial exception handling.
+8. No durable reminder delivery while the browser is closed; no SMS/WhatsApp,
+   email, push or realtime event infrastructure.
+9. No stock reservations, partial dispatch/receiving or cancellation; these
+   must be modeled explicitly instead of bolted onto one status enum.
+10. Existing automated checks are valuable but do not establish UI usability,
+    accessibility compliance, load resilience, backup recovery or device support.
+
+12. PROFESSIONAL PRODUCT VISION (PROPOSED)
+
+Build one coherent operations platform with role-specific workspaces:
+- Admin control center: all authorized branches/brands, exceptions, workflow
+  visibility, staff/access, catalogs, configuration and business reporting.
+- Production: due-time work queue, assignments, recipes, actual batch/lot use,
+  per-line progress, QC, revisions and accountable releases.
+- Packing/dispatch: bookings, clear specifications, independent checks,
+  ready/hold queues, documents and custody handover.
+- Rider mobile workspace: assigned stops, prominent next action, recipient
+  contact/navigation, proof, returns, collections and settlement.
+- Optional branch receiver/inventory/purchasing/cashier/accountant roles only
+  where the confirmed operating model needs them.
+
+The visual direction should be premium and operational: restrained brand color,
+consistent typography/spacing, legible dense tables, strong status hierarchy,
+useful empty/error/loading states and clear accountability. Preserve the bakery
+brand identity if approved, rather than treating the demo's cake icon as a final logo.
+Use full order pages with stable URLs for complex work, task-focused forms,
+searchable tables and mobile-friendly rider controls. Preserve drafts and filters;
+show stale-data conflicts clearly. Avoid dashboards with unvalidated numbers.
+
+Suggested information architecture:
+Overview / Orders / Production / Packing & Dispatch / Deliveries /
+Inventory & Transfers / Purchasing / Payments & Settlements / Reports /
+Team & Access / Business Settings, exposed by permissions.
+
+If full dine-in restaurant operations are required, add a separately scoped
+POS/menu/modifier/table/KOT/billing workflow. It is not derivable from this demo.
+Customer ordering/marketing pages are another independent scope decision.
+
+13. NEXT.JS + NEON ARCHITECTURE (PROPOSED, NOT IMPLEMENTED)
+
+Next.js is the framework; TypeScript is the proposed implementation language.
+Use App Router with server-rendered initial views and interactive client
+components for forms, production controls and rider tasks.
+Keep business commands and permission checks in server-only services/data
+access functions, reused by server actions/route handlers. UI visibility is
+not authorization. Official Next.js guidance supports this approach:
+https://nextjs.org/docs/app/guides/data-security
+
+Use PostgreSQL on Neon with versioned migrations, foreign keys and database
+constraints. Use a pooled connection for serverless application traffic, with
+the driver/transaction mode selected for the required atomic operations:
+https://neon.com/docs/connect/connection-pooling
+
+Keep uploaded photos in private object storage with authorized access; store
+metadata and object references in PostgreSQL. Existing R2 can be retained if
+the business chooses it; changing databases does not require changing storage.
+
+Proposed relational groups:
+- Identity: staff/users, roles/permissions, scope memberships, sessions.
+- Organization: brands, branches and permitted brand/branch combinations.
+- Sales: customers, orders, order_lines, revisions and controlled pricing.
+- Catalog/production: products/variants, recipes, ingredients, production jobs,
+  assignments, batches, ingredient-lot consumption and QC records.
+- Fulfilment: packing checks, verification, dispatches/items, custody events,
+  deliveries, proof, returns and inspections.
+- Inventory: ingredient/finished lots, reservations, stock movements, wastage,
+  transfers and partial receipts.
+- Finance: receipts, verifications, cash handovers, adjustments and settlements.
+- Platform: private assets, audit events, alerts/read acknowledgments,
+  immutable document versions, business settings and durable job/outbox records.
+- Optional fleet: approved devices, shifts and location samples, only if chosen.
+
+Use JSONB for flexible supplementary specifications; normalize records that
+need independent lifecycles, stock accounting, permissions or reporting.
+Preserve integer-paise money and separate operational/payment states.
+Use transactions and locking/conditional updates to prevent double reservation,
+duplicate collection and conflicting dispatch. Retain request idempotency and
+optimistic version checks. Store timestamps consistently and render in business
+timezone, including report/date-boundary tests.
+
+No live database credentials or deployment provider choice is needed for this
+discovery stage. Choose supported framework/library versions when coding starts.
+
+14. IMPLEMENTATION SEQUENCE FOR LATER
+
+Phase 0: confirm scope, real organization, permissions, page map, design
+direction, lifecycle exceptions and database model before implementation.
+Phase 1: Next.js foundation, Neon schema/migrations, staff identity/access,
+brands/branches, audit trail and reusable UI patterns.
+Phase 2: end-to-end reference workflow with line production, revisions,
+independent packing, documents, rider custody, delivery and returns.
+Phase 3: receipts/advances, settlement, rejection/reversal handling and complete
+server-side reports; preserve unpaid-completion behavior.
+Phase 4: finished-cake and ingredient ledgers, atomic reservation, wastage
+evidence, transfers/partial branch receiving and purchasing.
+Phase 5: confirmed restaurant/POS scope, accounting exports and optional
+customer communication/tracking integrations.
+Phase 6: user acceptance, responsive/accessibility and physical-device/printer
+checks, backups/restore, staging, monitoring and eventual deployment.
+
+Each phase should preserve the baseline rather than launching isolated
+dashboards. Detailed milestones depend on the scope decisions below.
+
+15. DECISIONS THE REFERENCE CANNOT ANSWER
+
+Highest priority before schema and screen design:
+- Bakery/cake operations only, or also restaurant POS, dine-in tables, KOT,
+  takeaway, menu/modifiers and billing?
+- Staff-only platform, or public website/customer ordering too?
+- Does ordinary Admin get every capability, or does Owner/Super Admin retain
+  special rights? Which actions always require a second person?
+
+Further business input:
+- Real branches, brand ownership, staff duties, cross-branch access and scale.
+- Whether 'producer' means kitchen maker/supervisor or external supplier.
+- Product catalogs, recipes, units, pricing and quality checklists.
+- Cancellation, post-booking edits, partial dispatch, returns and refund rules.
+- Payment verification evidence, credit/overpayment and settlement policies.
+- Invoice/tax fields and accounting workflow supplied by the business.
+- Stock expiry, reservation timing, wastage approval and transfer acceptance.
+- Rider devices, offline expectations, tracking visibility/retention and shifts.
+- Approved brand/logo assets and language requirements.
+- Printer models/paper sizes, export formats and integrations.
+
+README refers to briefs A-G, but no original detailed briefs are included.
+Their full business requirements cannot be reconstructed from checkpoint labels.
+Do not treat fictional demo data or proposed modules as approved requirements.

@@ -1,0 +1,11 @@
+{
+  "name": "@accadio/database",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.1",
+    "@vercel/functions": "^4.0.0",
+    "pg": "^8.23.1"
+  }
+}

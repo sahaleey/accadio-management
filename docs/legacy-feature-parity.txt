@@ -1,0 +1,529 @@
+ACCADIO LEGACY FEATURE PARITY AUDIT
+Date: 12 December 2026
+Reference: D:\accadio-management
+Target: D:\accadio-redesign
+
+Static route/UI/schema/test review; original automated tests executed in isolated copy with fresh D1/R2; current suite baseline executed separately. Not a physical printer, camera or phone GPS certification.
+
+CONTROLLED BUSINESS MODEL
+ACCADIO, Caramello and Lavanya receive orders; ACCADIO Factory produces and packs. Branch Admins stay within their own workplace; Owner oversees all. Existing role, custody, payment, stock and OTP protections remain authoritative.
+
+STATUS KEY
+existing = current code provides the behavior (not a claim of new end-to-end verification for every row).
+partial = a related feature exists but old behavior is not fully matched.
+missing = working legacy behavior has no current equivalent.
+changed = intentional architecture/security difference to preserve.
+reference-placeholder/reference-planned = not functional legacy behavior.
+
+Feature records: 92. Counts: {"existing":78,"reference-placeholder":2,"changed":3,"reference-planned":9}
+
+IMPLEMENTATION ORDER AND ACCEPTANCE GATES
+1. Documents: stable invoice/packing numbering, A4/76mm layouts, QR deep links, current-verification guards, escaped Unicode content, branch authorization and revision-aware reprints. QR never transfers custody.
+2. Alerts: order/revision identity, ready notification, two-day design/bulk reminders, overdue/failed/cash alerts, per-user acknowledgement, opt-in sound, scope-safe polling.
+3. Amendments: audited inscription changes, old/new text/reason, revision increments, affected maker releases and Packing invalidation, Production acknowledgement, concurrent edit/replay tests, no post-custody amendment.
+4. Delivery proof: optional decoded photo, private storage, assignment/state/role checks, immutable proof linking, retry safety; retain recipient OTP. Add non-Google navigation.
+5. Finance parity: rider proposes cash handover, independent receiver confirms, pending amounts separated from received cash, shortages remain owed, customer receivables listing, card/prepaid report parity.
+6. Reports and queues: role-safe custom date ranges, receiving branch/type, Production weight/due-by filters, own-Rider reports and scoped aggregates.
+7. Separate future scope: ready-stock lots/reservations, lot/expiry evidence, partial receipts/dispatch, purchasing finance, refunds/credit, accounting exports, printer/device settings. These were not implemented legacy features.
+
+ACCEPTANCE POLICY
+Each batch needs API authorization/state/replay/concurrency checks appropriate to the feature, desktop/mobile UI verification, and database preservation checks if it needs a migration. Do not mark parity complete until every implemented-reference existing/partial/missing row is accepted. Legacy placeholders must be visibly distinguished from completed features.
+
+FEATURE CHECKLIST
+
+F001 | Access | EXISTING | Individual username/password accounts
+  Legacy: src/auth.js:signIn
+  Current: apps/api/src/app.ts; apps/api/src/service.ts
+  Decision: Keep Argon2, strong passwords and provisioning; do not copy demo passwords.
+
+F002 | Access | EXISTING | Separate sessions and sign-out
+  Legacy: src/auth.js:currentUser
+  Current: apps/api/src/app.ts; apps/api/src/service.ts
+  Decision: Keep absolute/idle expiry, revocation and CSRF protections.
+
+F003 | Access | EXISTING | Owner versus ordinary Admin
+  Legacy: src/worker.js:/api/fleet
+  Current: apps/api/src/app.ts; apps/api/src/service.ts
+  Decision: Owner remains global; receiving-branch Admin remains scoped to its workplace.
+
+F004 | Access | EXISTING | Role and brand/location access
+  Legacy: src/orders.js:findOrder
+  Current: apps/api/src/app.ts; apps/api/src/service.ts
+  Decision: Receiving branches feed ACCADIO Factory; do not restore the old fictional topology.
+
+F005 | Access | EXISTING | Login throttling
+  Legacy: src/auth.js:tryLogin
+  Current: apps/api/src/app.ts; apps/api/src/service.ts
+  Decision: Keep the current server-side rate limits.
+
+F006 | Access | EXISTING | Unauthenticated/private resource protection
+  Legacy: src/worker.js:accessEvidence
+  Current: apps/api/src/app.ts; apps/api/src/service.ts
+  Decision: Keep backend authorization on every read and command.
+
+F007 | Workspace | EXISTING | Owner/Admin overview
+  Legacy: public/app.js:home; public/app.css
+  Current: apps/web/components/workspace-app.tsx; apps/web/components/dashboard.tsx
+  Decision: Current dashboards provide operational and financial metrics.
+
+F008 | Workspace | EXISTING | Packing desk
+  Legacy: public/app.js:home; public/app.css
+  Current: apps/web/components/workspace-app.tsx; apps/web/components/dashboard.tsx
+  Decision: Current Packing dashboard and queues cover the role.
+
+F009 | Workspace | EXISTING | Production home
+  Legacy: public/app.js:home; public/app.css
+  Current: apps/web/components/workspace-app.tsx; apps/web/components/dashboard.tsx
+  Decision: Current Production dashboard and workbench cover the role.
+
+F010 | Workspace | EXISTING | Rider home and assigned deliveries
+  Legacy: public/app.js:home; public/app.css
+  Current: apps/web/components/workspace-app.tsx; apps/web/components/dashboard.tsx
+  Decision: Current Rider dashboard and own-delivery routes cover the role.
+
+F011 | Workspace | EXISTING | Responsive sidebar and mobile menu
+  Legacy: public/app.js:home; public/app.css
+  Current: apps/web/components/workspace-app.tsx; apps/web/components/dashboard.tsx
+  Decision: Retain current theme and responsive navigation.
+
+F012 | Workspace | EXISTING | Refresh and live workspace polling
+  Legacy: public/app.js:home; public/app.css
+  Current: apps/web/components/orders-screen.tsx; apps/web/components/rider-screen.tsx; apps/web/components/alerts-screen.tsx: visible safe polling
+  Decision: Manual refresh and fleet/shift polling exist. Restore order/alert workspace auto-refresh without overwriting active forms.
+
+F013 | Workspace | EXISTING | Unicode and IST dates
+  Legacy: public/app.js:home; public/app.css
+  Current: apps/web/components/workspace-app.tsx; apps/web/components/dashboard.tsx
+  Decision: Keep Malayalam values and Asia/Kolkata display.
+
+F014 | Workspace | EXISTING | Accessible controls and status feedback
+  Legacy: public/app.js:home; public/app.css
+  Current: apps/web/components/workspace-app.tsx; apps/web/components/dashboard.tsx
+  Decision: Retain focus styles, dialog semantics, labels and no-overflow mobile layouts.
+
+F015 | Booking | EXISTING | Delivery, pickup and branch orders
+  Legacy: src/orders.js:orderInput; src/orders.js:createOrder
+  Current: apps/api/src/orders.ts; apps/web/components/orders-screen.tsx
+  Decision: All three order types are supported.
+
+F016 | Booking | EXISTING | Receiving branch and factory routing
+  Legacy: src/orders.js:orderInput; src/orders.js:createOrder
+  Current: apps/api/src/orders.ts; apps/web/components/orders-screen.tsx
+  Decision: Already restored; factory is the production destination.
+
+F017 | Booking | EXISTING | Customer and recipient details
+  Legacy: src/orders.js:orderInput; src/orders.js:createOrder
+  Current: apps/api/src/orders.ts; apps/web/components/orders-screen.tsx
+  Decision: Current customer/recipient phone separation improves the old single-contact field.
+
+F018 | Booking | EXISTING | Address, landmark and delivery instructions
+  Legacy: src/orders.js:orderInput; src/orders.js:createOrder
+  Current: apps/api/src/orders.ts; apps/web/components/orders-screen.tsx
+  Decision: Already present.
+
+F019 | Booking | EXISTING | Due date and due time
+  Legacy: src/orders.js:orderInput; src/orders.js:createOrder
+  Current: apps/api/src/orders.ts; apps/web/components/orders-screen.tsx
+  Decision: Already present with stricter validation.
+
+F020 | Booking | EXISTING | One to twelve cake lines
+  Legacy: src/orders.js:orderInput; src/orders.js:createOrder
+  Current: apps/api/src/orders.ts; apps/web/components/orders-screen.tsx
+  Decision: Already present with stable line IDs.
+
+F021 | Booking | EXISTING | Flavour, weight and quantity
+  Legacy: src/orders.js:orderInput; src/orders.js:createOrder
+  Current: apps/api/src/orders.ts; apps/web/components/orders-screen.tsx
+  Decision: Already present.
+
+F022 | Booking | EXISTING | Cake shape and design instructions
+  Legacy: src/orders.js:orderInput; src/orders.js:createOrder
+  Current: apps/api/src/orders.ts; apps/web/components/orders-screen.tsx
+  Decision: Already present.
+
+F023 | Booking | EXISTING | Exact inscription, accessories and packaging
+  Legacy: src/orders.js:orderInput; src/orders.js:createOrder
+  Current: apps/api/src/orders.ts; apps/web/components/orders-screen.tsx
+  Decision: Already present.
+
+F024 | Booking | EXISTING | Delivery charge and discount
+  Legacy: src/orders.js:orderInput; src/orders.js:createOrder
+  Current: apps/api/src/orders.ts; apps/web/components/orders-screen.tsx
+  Decision: Already present, exact integer paise.
+
+F025 | Booking | EXISTING | Advance and payment method/reference
+  Legacy: src/orders.js:orderInput; src/orders.js:createOrder
+  Current: apps/api/src/orders.ts; apps/web/components/orders-screen.tsx
+  Decision: Already present with independent receipt review.
+
+F026 | Booking | EXISTING | Duplicate warning and confirmation
+  Legacy: src/orders.js:orderInput; src/orders.js:createOrder
+  Current: apps/api/src/orders.ts; apps/web/components/orders-screen.tsx
+  Decision: Already present; reasoned override improves the old checkbox.
+
+F027 | Booking | EXISTING | Save draft and submit to Production
+  Legacy: src/orders.js:orderInput; src/orders.js:createOrder
+  Current: apps/api/src/orders.ts; apps/web/components/orders-screen.tsx
+  Decision: Already present.
+
+F028 | Booking | EXISTING | Immutable activity history and optimistic versions
+  Legacy: src/orders.js:orderInput; src/orders.js:createOrder
+  Current: apps/api/src/orders.ts; apps/web/components/orders-screen.tsx
+  Decision: Current transaction and idempotency handling is stronger.
+
+F029 | Booking | EXISTING | Design/bulk flags
+  Legacy: public/app.js:newForm
+  Current: packages/database/migrations/016_alerts_amendments.sql; apps/api/src/alerts.ts; apps/api/src/production.ts; apps/web/components/alerts-screen.tsx; apps/web/components/amendments-panel.tsx
+  Decision: Flags exist; their two-day reminder behavior is missing.
+
+F030 | Booking | EXISTING | Private design photo upload and viewing
+  Legacy: src/worker.js:accessEvidence
+  Current: apps/api/src/orders.ts:/assets; apps/web/components/orders-screen.tsx: submitted uploads before acceptance
+  Decision: Draft uploads exist with real image decoding. Old app also allows submitted-state uploads; add a controlled pre-acceptance attachment path.
+
+F031 | Production | EXISTING | Production acceptance
+  Legacy: src/orders.js:changeOrder
+  Current: apps/api/src/production.ts; apps/web/components/production-panel.tsx
+  Decision: Keep one winning concurrent acceptance and accepted-by identity.
+
+F032 | Production | EXISTING | Per-line maker assignment and reasoned reassignment
+  Legacy: src/orders.js:changeOrder
+  Current: apps/api/src/production.ts; apps/web/components/production-panel.tsx
+  Decision: Keep eligible factory makers and previous assignment history.
+
+F033 | Production | EXISTING | Named actual maker, batch and ingredient notes
+  Legacy: src/orders.js:changeOrder
+  Current: apps/api/src/production.ts; apps/web/components/production-panel.tsx
+  Decision: Keep strict actual-assignee requirement; old app allowed another maker with a reason.
+
+F034 | Production | EXISTING | Per-line quality release and partial readiness
+  Legacy: src/orders.js:changeOrder
+  Current: apps/api/src/production.ts; apps/web/components/production-panel.tsx
+  Decision: All cake lines must be released before Packing.
+
+F035 | Production | EXISTING | Reopening held work with reasons
+  Legacy: src/orders.js:changeOrder
+  Current: apps/api/src/production.ts; apps/web/components/production-panel.tsx
+  Decision: Current rework flow preserves history and invalidates Packing checks.
+
+F036 | Production | EXISTING | Revise exact inscription after submission
+  Legacy: src/orders.js:revise
+  Current: packages/database/migrations/016_alerts_amendments.sql; apps/api/src/alerts.ts; apps/api/src/production.ts; apps/web/components/alerts-screen.tsx; apps/web/components/amendments-panel.tsx
+  Decision: Add an audited amendment command before dispatch/custody; retain old/new text and reason, increment revision, invalidate affected releases and Packing checks.
+
+F037 | Production | EXISTING | Acknowledge revised specifications
+  Legacy: src/orders.js:ack_revision
+  Current: packages/database/migrations/016_alerts_amendments.sql; apps/api/src/alerts.ts; apps/api/src/production.ts; apps/web/components/alerts-screen.tsx; apps/web/components/amendments-panel.tsx
+  Decision: Add a current-revision acknowledgement gate before further preparation/release and Packing.
+
+F038 | Production | EXISTING | Production weight and due-by time filters
+  Legacy: public/app.js:tableFilters; public/app.js:applyFilters
+  Current: apps/api/src/orders.ts; apps/web/components/orders-screen.tsx: exact weight and daily IST due-time filters
+  Decision: Add server-side, scope-safe filters; distinguish due-by time from date range.
+
+F039 | Production | EXISTING | Dedicated branch-order production sheet
+  Legacy: public/app.js:view (branch)
+  Current: apps/web/components/orders-screen.tsx: Branch production sheet shortcut
+  Decision: Branch orders exist, but a dedicated type filter or sheet shortcut is missing.
+
+F040 | Packing | EXISTING | Packing physical confirmations
+  Legacy: src/orders.js:pack/verify/hold
+  Current: apps/api/src/packing.ts; apps/web/components/packing-panel.tsx
+  Decision: Current separate specification, inscription, packaging and batch checks cover the old single checkbox.
+
+F041 | Packing | EXISTING | Independent verifier
+  Legacy: src/orders.js:pack/verify/hold
+  Current: apps/api/src/packing.ts; apps/web/components/packing-panel.tsx
+  Decision: Keep a different authorized employee; factory Packing/management handle factory verification.
+
+F042 | Packing | EXISTING | Hold and re-verification after rework
+  Legacy: src/orders.js:pack/verify/hold
+  Current: apps/api/src/packing.ts; apps/web/components/packing-panel.tsx
+  Decision: Already present; stale releases cannot be reused.
+
+F043 | Documents | EXISTING | Customer invoice with its own document number
+  Legacy: src/print.js; src/worker.js:/print
+  Current: packages/database/migrations/015_documents.sql; apps/api/src/documents.ts; apps/web/components/documents.tsx; apps/web/app/documents.css
+  Decision: Generate after current Packing verification; separate from order ID. Customer document must exclude internal batch/QR details.
+
+F044 | Documents | EXISTING | Internal packing slip with its own number
+  Legacy: src/print.js; src/worker.js:/print
+  Current: packages/database/migrations/015_documents.sql; apps/api/src/documents.ts; apps/web/components/documents.tsx; apps/web/app/documents.css
+  Decision: Include exact specifications, revision, batch, makers, packer, verifier and custody details; exclude customer financial totals.
+
+F045 | Documents | EXISTING | A4 print layout
+  Legacy: src/print.js; src/worker.js:/print
+  Current: packages/database/migrations/015_documents.sql; apps/api/src/documents.ts; apps/web/components/documents.tsx; apps/web/app/documents.css
+  Decision: Provide browser-print HTML and print CSS; physical printer testing remains separate.
+
+F046 | Documents | EXISTING | Fixed-width thermal print layout
+  Legacy: src/print.js; src/worker.js:/print
+  Current: packages/database/migrations/015_documents.sql; apps/api/src/documents.ts; apps/web/components/documents.tsx; apps/web/app/documents.css
+  Decision: Reference uses 76 mm; provide a documented matching layout rather than claiming a configured printer.
+
+F047 | Documents | EXISTING | Authenticated staff handover QR
+  Legacy: src/print.js; src/worker.js:/print
+  Current: packages/database/migrations/015_documents.sql; apps/api/src/documents.ts; apps/web/components/documents.tsx; apps/web/app/documents.css
+  Decision: QR opens the correct order after login, enforces branch/role access, and never confirms custody automatically.
+
+F048 | Documents | EXISTING | Document access tied to current verification
+  Legacy: src/print.js; src/worker.js:/print
+  Current: packages/database/migrations/015_documents.sql; apps/api/src/documents.ts; apps/web/components/documents.tsx; apps/web/app/documents.css
+  Decision: Return a controlled state error for unverified or superseded revisions; protect printable endpoints as well as UI links.
+
+F049 | Dispatch/delivery | EXISTING | Rider assignment and reassignment before custody
+  Legacy: src/orders.js:assign/accept_pickup/out/arrive/deliver/return/complete
+  Current: apps/api/src/dispatch.ts; apps/api/src/fulfilment.ts
+  Decision: Current eligibility, reason, withdrawn assignment history and immutable custody rules cover it.
+
+F050 | Dispatch/delivery | EXISTING | Recipient, availability, vehicle and box checks
+  Legacy: src/orders.js:assign/accept_pickup/out/arrive/deliver/return/complete
+  Current: apps/api/src/dispatch.ts; apps/api/src/fulfilment.ts
+  Decision: Current dispatch form covers the old confirmation checklist.
+
+F051 | Dispatch/delivery | EXISTING | Collectible amount at assignment
+  Legacy: src/orders.js:assign/accept_pickup/out/arrive/deliver/return/complete
+  Current: apps/api/src/dispatch.ts; apps/api/src/fulfilment.ts
+  Decision: Current assignment snapshot plus current due are present.
+
+F052 | Dispatch/delivery | EXISTING | Rider physical custody acceptance
+  Legacy: src/orders.js:assign/accept_pickup/out/arrive/deliver/return/complete
+  Current: apps/api/src/dispatch.ts; apps/api/src/fulfilment.ts
+  Decision: Already present with GPS/duty safeguards beyond the original.
+
+F053 | Dispatch/delivery | EXISTING | Start journey, arrive and confirm receiver
+  Legacy: src/orders.js:assign/accept_pickup/out/arrive/deliver/return/complete
+  Current: apps/api/src/dispatch.ts; apps/api/src/fulfilment.ts
+  Decision: Already present; preserve current customer-code verification.
+
+F054 | Dispatch/delivery | EXISTING | Recipient telephone link
+  Legacy: src/orders.js:assign/accept_pickup/out/arrive/deliver/return/complete
+  Current: apps/api/src/dispatch.ts; apps/api/src/fulfilment.ts
+  Decision: Already present.
+
+F055 | Dispatch/delivery | EXISTING | Failed delivery, return request and inspected return
+  Legacy: src/orders.js:assign/accept_pickup/out/arrive/deliver/return/complete
+  Current: apps/api/src/dispatch.ts; apps/api/src/fulfilment.ts
+  Decision: Current categorical failure/inspection flow improves the old free-text process.
+
+F056 | Dispatch/delivery | EXISTING | Counter/branch physical handover
+  Legacy: src/orders.js:assign/accept_pickup/out/arrive/deliver/return/complete
+  Current: apps/api/src/dispatch.ts; apps/api/src/fulfilment.ts
+  Decision: Already restored; retains staff/receiver evidence.
+
+F057 | Dispatch/delivery | EXISTING | Completion independent of payment
+  Legacy: src/orders.js:assign/accept_pickup/out/arrive/deliver/return/complete
+  Current: apps/api/src/dispatch.ts; apps/api/src/fulfilment.ts
+  Decision: Already present; never force a paid status from fulfilment completion.
+
+F058 | Dispatch/delivery | EXISTING | Optional delivery/counter handover photo
+  Legacy: src/worker.js:accessEvidence; public/app.js:actionForm
+  Current: packages/database/migrations/017_handover_proofs.sql; apps/api/src/proofs.ts; apps/api/src/dispatch.ts; apps/api/src/fulfilment.ts; apps/web/components/handover-photos.tsx
+  Decision: Add private proof storage, state/assignment checks, image decoding, retry safety, retention and authorized viewing. Photo supplements the OTP; it must not bypass it.
+
+F059 | Dispatch/delivery | EXISTING | Open external navigation for recipient address
+  Legacy: public/app.js:orderActions
+  Current: apps/web/components/rider-screen.tsx: Apple Maps directions
+  Decision: Reference links to Google directions. User explicitly requested non-Google tracking; use a suitable non-Google navigation link and keep OSM fleet tracking.
+
+F060 | Payments | EXISTING | Customer due versus pending versus verified receipts
+  Legacy: src/shared.js:ledger; src/orders.js:paymentAction
+  Current: apps/api/src/orders.ts; apps/api/src/collections.ts
+  Decision: Current ledger already separates these values.
+
+F061 | Payments | EXISTING | Independent receipt verification
+  Legacy: src/shared.js:ledger; src/orders.js:paymentAction
+  Current: apps/api/src/orders.ts; apps/api/src/collections.ts
+  Decision: Already present; current rejection handling is an improvement.
+
+F062 | Payments | EXISTING | Split receipts and unique non-cash references
+  Legacy: src/shared.js:ledger; src/orders.js:paymentAction
+  Current: apps/api/src/orders.ts; apps/api/src/collections.ts
+  Decision: Current payments support cash/UPI/bank/card/prepaid at booking/management level.
+
+F063 | Payments | EXISTING | Rider cash and partial actual cash received
+  Legacy: src/shared.js:ledger; src/orders.js:paymentAction
+  Current: apps/api/src/orders.ts; apps/api/src/collections.ts
+  Decision: Current collection and settlement history covers physical receiving, but not the rider-reported pending-handover workflow.
+
+F064 | Payments | EXISTING | Retry-safe financial records
+  Legacy: src/shared.js:ledger; src/orders.js:paymentAction
+  Current: apps/api/src/orders.ts; apps/api/src/collections.ts
+  Decision: Current transactions and exact paise calculations are stronger.
+
+F065 | Payments | EXISTING | Rider reports a pending cash handover
+  Legacy: src/orders.js:paymentAction (handover)
+  Current: packages/database/migrations/018_cash_handovers.sql; apps/api/src/cash-handovers.ts; apps/api/src/collections.ts; apps/web/components/cash-handover-panel.tsx; apps/web/components/collections-screen.tsx
+  Decision: Add rider handover proposals and independent receiver confirmation. Pending proposals reserve availability without reducing physical cash liability; receipt rejection must not erase it.
+
+F066 | Payments | EXISTING | Pending-handover total and verification controls
+  Legacy: public/app.js:funds; src/shared.js:ledger
+  Current: packages/database/migrations/018_cash_handovers.sql; apps/api/src/cash-handovers.ts; apps/api/src/collections.ts; apps/web/components/cash-handover-panel.tsx; apps/web/components/collections-screen.tsx
+  Decision: Show pending proposals separately from actual branch receipts, prevent duplicate proposals and over-confirmation, and preserve partial handovers.
+
+F067 | Payments | EXISTING | Card/prepaid collection reports by Rider
+  Legacy: src/orders.js:paymentMethods
+  Current: apps/api/src/collections.ts; apps/web/components/collections-screen.tsx: five receipt methods with independent verification
+  Decision: Old Rider supports all five receipt methods; current Rider supports cash/UPI/bank. Add only with reference validation and no implication of card processing.
+
+F068 | Payments | EXISTING | Dedicated customer receivables screen
+  Legacy: public/app.js:view (cash)
+  Current: apps/api/src/reports.ts:/receivables; apps/web/components/reports-screen.tsx
+  Decision: Dashboard has receivables and wallet has Rider collections. Add searchable delivered/unpaid customer-order listing including orders with no Rider collection.
+
+F069 | Alerts | EXISTING | Per-order alerts inbox and navigation badge
+  Legacy: src/orders.js:workspace; public/app.js:refresh/alertsList
+  Current: packages/database/migrations/016_alerts_amendments.sql; apps/api/src/alerts.ts; apps/api/src/production.ts; apps/web/components/alerts-screen.tsx; apps/web/components/amendments-panel.tsx
+  Decision: Keep scope and rider ownership checks; current dashboard aggregates do not provide equivalent per-order inbox behavior.
+
+F070 | Alerts | EXISTING | Ready-for-Packing alert
+  Legacy: src/orders.js:workspace; public/app.js:refresh/alertsList
+  Current: packages/database/migrations/016_alerts_amendments.sql; apps/api/src/alerts.ts; apps/api/src/production.ts; apps/web/components/alerts-screen.tsx; apps/web/components/amendments-panel.tsx
+  Decision: Current dashboard has ready totals; add durable revision-specific order alerts.
+
+F071 | Alerts | EXISTING | Two-day design/bulk reminder
+  Legacy: src/orders.js:workspace; public/app.js:refresh/alertsList
+  Current: packages/database/migrations/016_alerts_amendments.sql; apps/api/src/alerts.ts; apps/api/src/production.ts; apps/web/components/alerts-screen.tsx; apps/web/components/amendments-panel.tsx
+  Decision: Use business dates in Asia/Kolkata; reference triggers exactly two days before the due date.
+
+F072 | Alerts | EXISTING | Revised-specification acknowledgement alert
+  Legacy: src/orders.js:workspace; public/app.js:refresh/alertsList
+  Current: packages/database/migrations/016_alerts_amendments.sql; apps/api/src/alerts.ts; apps/api/src/production.ts; apps/web/components/alerts-screen.tsx; apps/web/components/amendments-panel.tsx
+  Decision: Tie to the amendment revision and current Production access.
+
+F073 | Alerts | EXISTING | Overdue, failed-delivery and overdue-cash alerts
+  Legacy: src/orders.js:workspace; public/app.js:refresh/alertsList
+  Current: packages/database/migrations/016_alerts_amendments.sql; apps/api/src/alerts.ts; apps/api/src/production.ts; apps/web/components/alerts-screen.tsx; apps/web/components/amendments-panel.tsx
+  Decision: Some current dashboard summaries exist. Add order-specific alerts; cash reminder uses two days after delivery in the reference.
+
+F074 | Alerts | EXISTING | Per-user repeat-safe alert acknowledgement
+  Legacy: src/orders.js:workspace; public/app.js:refresh/alertsList
+  Current: packages/database/migrations/016_alerts_amendments.sql; apps/api/src/alerts.ts; apps/api/src/production.ts; apps/web/components/alerts-screen.tsx; apps/web/components/amendments-panel.tsx
+  Decision: Add durable acknowledgement records; acknowledgement does not change order or payment state.
+
+F075 | Alerts | EXISTING | Opt-in audible readiness alert
+  Legacy: src/orders.js:workspace; public/app.js:refresh/alertsList
+  Current: packages/database/migrations/016_alerts_amendments.sql; apps/api/src/alerts.ts; apps/api/src/production.ts; apps/web/components/alerts-screen.tsx; apps/web/components/amendments-panel.tsx
+  Decision: Requires user gesture, sound toggle, and deduplication; default muted and respect role scope.
+
+F076 | Reports | EXISTING | Search, status and date-range filtering
+  Legacy: public/app.js:tableFilters/applyFilters
+  Current: apps/api/src/orders.ts; apps/api/src/reports.ts; apps/web/components/orders-screen.tsx; apps/web/components/reports-screen.tsx
+  Decision: Date-range/status/search exist; restore receiving-branch/type selection in list UI and weight/due-time filters where relevant.
+
+F077 | Reports | EXISTING | Role-specific Reports screens and aggregate totals
+  Legacy: public/app.js:view (reports)
+  Current: apps/api/src/reports.ts:/reports; apps/web/components/reports-screen.tsx: scoped operations and management-only finance
+  Decision: Implement arbitrary date range, matching orders, completed count, cake units, Production released lines and allowed receipt totals. Do not expose money to Production/Rider.
+
+F078 | Reports | EXISTING | Rider date-range reports for own deliveries
+  Legacy: public/app.js:view (reports)
+  Current: apps/api/src/reports.ts: own Rider assignments, date-filtered operational counts and own collection/handover counts; personal monetary ledger link
+  Decision: Own-assignment status pagination exists; add date-range reporting and own collection/handovers.
+
+F079 | Reference boundaries | REFERENCE-PLACEHOLDER | Fleet and Shift/GPS setup screens
+  Legacy: src/worker.js:/api/fleet; public/app.js:view (fleet/shift)
+  Current: apps/api/src/rider-safety.ts; apps/web/components/fleet-map.tsx
+  Decision: Old endpoint returns configured:false; do not count it as functioning GPS. Preserve current on-duty OSM tracking and branch privacy.
+
+F080 | Reference boundaries | REFERENCE-PLACEHOLDER | Business Settings and printer configuration screen
+  Legacy: public/app.js:view (settings)
+  Current: Current real staff management already exceeds reference
+  Decision: Original screen says setup required. Real settings/printer/device administration is future work, not completed legacy functionality.
+
+F081 | Reference boundaries | CHANGED | Demo account chooser and fictional seeded orders
+  Legacy: src/demo.js; public/app.js:showLogin
+  Current: apps/api/test/preview.ts
+  Decision: Keep in isolated QA fixtures only. Never copy shared demo credentials, customer data or seeded balances into the real app.
+
+F082 | Reference boundaries | CHANGED | Storage and platform
+  Legacy: src/worker.js; drizzle/0001_core.sql
+  Current: apps/api/src; packages/database
+  Decision: Reimplement behavior in Next.js + separate API + PostgreSQL/Neon-compatible schema; do not switch to D1/R2 or copy old HTTP security policies.
+
+F083 | Reference boundaries | CHANGED | Maker substitution with a reason
+  Legacy: src/orders.js:line_ready
+  Current: apps/api/src/production.ts:assigned
+  Decision: Keep current named reassignment before another maker records work; do not reintroduce cross-assignee bypass.
+
+F084 | Future scope | REFERENCE-PLANNED | Finished-cake lot/unit ledger and concurrent reservation
+  Legacy: README.md:Acceptance and next work
+  Current: Not asserted as an existing legacy feature
+  Decision: Separate backlog item. Do not claim this was functional in the old app; ingredient stock movements in the new app already go beyond the reference.
+
+F085 | Future scope | REFERENCE-PLANNED | Ingredient lot/expiry traceability
+  Legacy: README.md:Acceptance and next work
+  Current: Not asserted as an existing legacy feature
+  Decision: Separate backlog item. Do not claim this was functional in the old app; ingredient stock movements in the new app already go beyond the reference.
+
+F086 | Future scope | REFERENCE-PLANNED | Mandatory wastage photo evidence
+  Legacy: README.md:Acceptance and next work
+  Current: Not asserted as an existing legacy feature
+  Decision: Separate backlog item. Do not claim this was functional in the old app; ingredient stock movements in the new app already go beyond the reference.
+
+F087 | Future scope | REFERENCE-PLANNED | Partial branch receiving and partial dispatch
+  Legacy: README.md:Acceptance and next work
+  Current: Not asserted as an existing legacy feature
+  Decision: Separate backlog item. Do not claim this was functional in the old app; ingredient stock movements in the new app already go beyond the reference.
+
+F088 | Future scope | REFERENCE-PLANNED | Payment matching, refunds, credit and financial adjustments
+  Legacy: README.md:Acceptance and next work
+  Current: Not asserted as an existing legacy feature
+  Decision: Separate backlog item. Do not claim this was functional in the old app; ingredient stock movements in the new app already go beyond the reference.
+
+F089 | Future scope | REFERENCE-PLANNED | Branch profitability and Tally mapping
+  Legacy: README.md:Acceptance and next work
+  Current: Not asserted as an existing legacy feature
+  Decision: Separate backlog item. Do not claim this was functional in the old app; ingredient stock movements in the new app already go beyond the reference.
+
+F090 | Future scope | REFERENCE-PLANNED | Dedicated PDF/XLSX exports
+  Legacy: README.md:Acceptance and next work
+  Current: Not asserted as an existing legacy feature
+  Decision: Separate backlog item. Do not claim this was functional in the old app; ingredient stock movements in the new app already go beyond the reference.
+
+F091 | Future scope | REFERENCE-PLANNED | Printer hardware configuration and staging restore
+  Legacy: README.md:Acceptance and next work
+  Current: Not asserted as an existing legacy feature
+  Decision: Separate backlog item. Do not claim this was functional in the old app; ingredient stock movements in the new app already go beyond the reference.
+
+F092 | Future scope | REFERENCE-PLANNED | Native Android foreground GPS and device registration
+  Legacy: README.md:Acceptance and next work
+  Current: Not asserted as an existing legacy feature
+  Decision: Separate backlog item. Do not claim this was functional in the old app; ingredient stock movements in the new app already go beyond the reference.
+
+VALIDATION AND LIMITATIONS
+Original workflow test suite: seven tests passed in an isolated source copy, with fresh disposable D1/R2. The copied build omitted only the unrelated hosting metadata copy; original source/data/configuration were not modified.
+The original stylesheet defines ivory #f7f7f1, card #fffefa, dark green #13382d, green #235b45 and accent #d4ebad. Logos/icons are inline SVG; no public logo/photo image files were found. Preserve the current professional green/ivory UI rather than copying the old SPA structure.
+No old .wrangler database, R2 files, real account credentials or demo seed records were imported. No physical printing, camera scanning or Android background-GPS certification is implied.
+Current application baseline: 62 backend tests passed, zero failures (.local/parity-current-tests.log). Original source hashes and isolated-copy source hashes match.
+Source inventory and SHA-256 hashes are in docs/legacy-feature-parity.json.
+This is an audit and implementation specification. It does not claim missing features have been implemented.
+  Validation: API tests cover role/branch authorization, stable number pairs, revision/hold gates, finance privacy and actual QR decoding. Isolated browser QA covers A4/76mm PDF output, mobile overflow, print refresh and sign-in continuation; physical printer hardware remains untested.
+  Validation: API tests cover role/branch authorization, stable number pairs, revision/hold gates, finance privacy and actual QR decoding. Isolated browser QA covers A4/76mm PDF output, mobile overflow, print refresh and sign-in continuation; physical printer hardware remains untested.
+  Validation: API tests cover role/branch authorization, stable number pairs, revision/hold gates, finance privacy and actual QR decoding. Isolated browser QA covers A4/76mm PDF output, mobile overflow, print refresh and sign-in continuation; physical printer hardware remains untested.
+  Validation: API tests cover role/branch authorization, stable number pairs, revision/hold gates, finance privacy and actual QR decoding. Isolated browser QA covers A4/76mm PDF output, mobile overflow, print refresh and sign-in continuation; physical printer hardware remains untested.
+  Validation: API tests cover role/branch authorization, stable number pairs, revision/hold gates, finance privacy and actual QR decoding. Isolated browser QA covers A4/76mm PDF output, mobile overflow, print refresh and sign-in continuation; physical printer hardware remains untested.
+  Validation: API tests cover role/branch authorization, stable number pairs, revision/hold gates, finance privacy and actual QR decoding. Isolated browser QA covers A4/76mm PDF output, mobile overflow, print refresh and sign-in continuation; physical printer hardware remains untested.
+  Validation: Accepted: 77 API tests pass; isolated browser workflow covers scoped inbox, persistent acknowledgement, opt-in sound, revision review, escaped Malayalam/text, blocked stale documents, and fresh independent Packing verification. Existing 39 tables and credentials preserved through migration.
+  Validation: Accepted: 77 API tests pass; isolated browser workflow covers scoped inbox, persistent acknowledgement, opt-in sound, revision review, escaped Malayalam/text, blocked stale documents, and fresh independent Packing verification. Existing 39 tables and credentials preserved through migration.
+  Validation: Accepted: 77 API tests pass; isolated browser workflow covers scoped inbox, persistent acknowledgement, opt-in sound, revision review, escaped Malayalam/text, blocked stale documents, and fresh independent Packing verification. Existing 39 tables and credentials preserved through migration.
+  Validation: Accepted: 77 API tests pass; isolated browser workflow covers scoped inbox, persistent acknowledgement, opt-in sound, revision review, escaped Malayalam/text, blocked stale documents, and fresh independent Packing verification. Existing 39 tables and credentials preserved through migration.
+  Validation: Accepted: 77 API tests pass; isolated browser workflow covers scoped inbox, persistent acknowledgement, opt-in sound, revision review, escaped Malayalam/text, blocked stale documents, and fresh independent Packing verification. Existing 39 tables and credentials preserved through migration.
+  Validation: Accepted: 77 API tests pass; isolated browser workflow covers scoped inbox, persistent acknowledgement, opt-in sound, revision review, escaped Malayalam/text, blocked stale documents, and fresh independent Packing verification. Existing 39 tables and credentials preserved through migration.
+  Validation: Accepted: 77 API tests pass; isolated browser workflow covers scoped inbox, persistent acknowledgement, opt-in sound, revision review, escaped Malayalam/text, blocked stale documents, and fresh independent Packing verification. Existing 39 tables and credentials preserved through migration.
+  Validation: Accepted: 77 API tests pass; isolated browser workflow covers scoped inbox, persistent acknowledgement, opt-in sound, revision review, escaped Malayalam/text, blocked stale documents, and fresh independent Packing verification. Existing 39 tables and credentials preserved through migration.
+  Validation: Accepted: 77 API tests pass; isolated browser workflow covers scoped inbox, persistent acknowledgement, opt-in sound, revision review, escaped Malayalam/text, blocked stale documents, and fresh independent Packing verification. Existing 39 tables and credentials preserved through migration.
+  Validation: Accepted: 77 API tests pass; isolated browser workflow covers scoped inbox, persistent acknowledgement, opt-in sound, revision review, escaped Malayalam/text, blocked stale documents, and fresh independent Packing verification. Existing 39 tables and credentials preserved through migration.
+  Validation: 83 API tests pass, including private decoding/metadata stripping, scoped reads, expired/revision/assignment rejection, transactional linkage, unchanged GPS/OTP and unused-photo retention. Isolated browser workflow covers Rider and counter photo upload/view, optional branch handover and encoded non-Google directions link. All 41 pre-existing tables and credentials preserved.
+  Validation: 83 API tests pass, including private decoding/metadata stripping, scoped reads, expired/revision/assignment rejection, transactional linkage, unchanged GPS/OTP and unused-photo retention. Isolated browser workflow covers Rider and counter photo upload/view, optional branch handover and encoded non-Google directions link. All 41 pre-existing tables and credentials preserved.
+  Validation: 90 API tests pass. Reports reserve unreceived cash; concurrent confirmations/direct receipts cannot double-consume it. Tests cover branch/own-Rider scope, partial receipt, rejection/cancellation, fresh authentication, self-approval after role change, retries and rejected-receipt liability. Browser workflow verifies Rider pending report and independent partial receipt without payment verification. All 42 existing data tables and credentials preserved.
+  Validation: 90 API tests pass. Reports reserve unreceived cash; concurrent confirmations/direct receipts cannot double-consume it. Tests cover branch/own-Rider scope, partial receipt, rejection/cancellation, fresh authentication, self-approval after role change, retries and rejected-receipt liability. Browser workflow verifies Rider pending report and independent partial receipt without payment verification. All 42 existing data tables and credentials preserved.
+  Validation: Accepted: 98 API tests, type checks and production build pass. Isolated browser workflow covers all five role reports at 1440/390/320px, customer balances, branch sheet filters, pre-acceptance image upload, card/prepaid reference inputs and refresh-safe open forms. API checks cover IST boundaries, all-page totals, privacy, own-Rider assignments, wrong-branch filters, pending-payment balances and read-only reporting. No database migration/data reset.
+  Validation: Accepted: 98 API tests, type checks and production build pass. Isolated browser workflow covers all five role reports at 1440/390/320px, customer balances, branch sheet filters, pre-acceptance image upload, card/prepaid reference inputs and refresh-safe open forms. API checks cover IST boundaries, all-page totals, privacy, own-Rider assignments, wrong-branch filters, pending-payment balances and read-only reporting. No database migration/data reset.
+  Validation: Accepted: 98 API tests, type checks and production build pass. Isolated browser workflow covers all five role reports at 1440/390/320px, customer balances, branch sheet filters, pre-acceptance image upload, card/prepaid reference inputs and refresh-safe open forms. API checks cover IST boundaries, all-page totals, privacy, own-Rider assignments, wrong-branch filters, pending-payment balances and read-only reporting. No database migration/data reset.
+  Validation: Accepted: 98 API tests, type checks and production build pass. Isolated browser workflow covers all five role reports at 1440/390/320px, customer balances, branch sheet filters, pre-acceptance image upload, card/prepaid reference inputs and refresh-safe open forms. API checks cover IST boundaries, all-page totals, privacy, own-Rider assignments, wrong-branch filters, pending-payment balances and read-only reporting. No database migration/data reset.
+  Validation: Accepted: 98 API tests, type checks and production build pass. Isolated browser workflow covers all five role reports at 1440/390/320px, customer balances, branch sheet filters, pre-acceptance image upload, card/prepaid reference inputs and refresh-safe open forms. API checks cover IST boundaries, all-page totals, privacy, own-Rider assignments, wrong-branch filters, pending-payment balances and read-only reporting. No database migration/data reset.
+  Validation: Accepted: 98 API tests, type checks and production build pass. Isolated browser workflow covers all five role reports at 1440/390/320px, customer balances, branch sheet filters, pre-acceptance image upload, card/prepaid reference inputs and refresh-safe open forms. API checks cover IST boundaries, all-page totals, privacy, own-Rider assignments, wrong-branch filters, pending-payment balances and read-only reporting. No database migration/data reset.
+  Validation: Accepted: 98 API tests, type checks and production build pass. Isolated browser workflow covers all five role reports at 1440/390/320px, customer balances, branch sheet filters, pre-acceptance image upload, card/prepaid reference inputs and refresh-safe open forms. API checks cover IST boundaries, all-page totals, privacy, own-Rider assignments, wrong-branch filters, pending-payment balances and read-only reporting. No database migration/data reset.
+  Validation: Accepted: 98 API tests, type checks and production build pass. Isolated browser workflow covers all five role reports at 1440/390/320px, customer balances, branch sheet filters, pre-acceptance image upload, card/prepaid reference inputs and refresh-safe open forms. API checks cover IST boundaries, all-page totals, privacy, own-Rider assignments, wrong-branch filters, pending-payment balances and read-only reporting. No database migration/data reset.
+  Validation: Accepted: 98 API tests, type checks and production build pass. Isolated browser workflow covers all five role reports at 1440/390/320px, customer balances, branch sheet filters, pre-acceptance image upload, card/prepaid reference inputs and refresh-safe open forms. API checks cover IST boundaries, all-page totals, privacy, own-Rider assignments, wrong-branch filters, pending-payment balances and read-only reporting. No database migration/data reset.

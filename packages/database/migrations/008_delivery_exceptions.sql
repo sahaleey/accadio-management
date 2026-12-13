@@ -1,0 +1,11 @@
+ALTER TABLE orders DROP CONSTRAINT orders_status_check;
+-- statement
+ALTER TABLE orders ADD CONSTRAINT orders_status_check CHECK(status IN ('draft','submitted','preparing','ready','hold','verified','assigned','picked_up','out','arrived','delivered','failed','return_pending','returned'));
+-- statement
+ALTER TABLE order_dispatch_assignments ADD COLUMN failure_by uuid REFERENCES users(id), ADD COLUMN failure_at timestamptz, ADD COLUMN failure_category text CHECK(failure_category IN ('customer_unavailable','address_issue','transport_issue','damaged_goods','location_issue','other')), ADD COLUMN failure_reason text, ADD COLUMN failure_from_status text CHECK(failure_from_status IN ('assigned','picked_up','out','arrived')), ADD COLUMN return_requested_at timestamptz, ADD COLUMN return_reason text, ADD COLUMN inspected_by uuid REFERENCES users(id), ADD COLUMN inspected_at timestamptz, ADD COLUMN return_condition text CHECK(return_condition IN ('intact','damaged','partial','none')), ADD COLUMN inspection_notes text;
+-- statement
+ALTER TABLE order_dispatch_assignments ADD CONSTRAINT failure_record_check CHECK((failure_by IS NULL AND failure_at IS NULL AND failure_category IS NULL AND failure_reason IS NULL AND failure_from_status IS NULL) OR (failure_by=rider_id AND failure_by IS NOT NULL AND failure_at IS NOT NULL AND failure_category IS NOT NULL AND failure_from_status IS NOT NULL AND failure_reason IS NOT NULL AND length(trim(failure_reason)) BETWEEN 1 AND 500 AND delivered_at IS NULL));
+-- statement
+ALTER TABLE order_dispatch_assignments ADD CONSTRAINT return_record_check CHECK((return_requested_at IS NULL AND return_reason IS NULL) OR (return_requested_at IS NOT NULL AND return_reason IS NOT NULL AND length(trim(return_reason)) BETWEEN 1 AND 500 AND failure_at IS NOT NULL AND custody_at IS NOT NULL));
+-- statement
+ALTER TABLE order_dispatch_assignments ADD CONSTRAINT return_inspection_check CHECK((inspected_by IS NULL AND inspected_at IS NULL AND return_condition IS NULL AND inspection_notes IS NULL) OR (inspected_by IS NOT NULL AND inspected_by<>rider_id AND inspected_at IS NOT NULL AND return_requested_at IS NOT NULL AND return_condition IS NOT NULL AND inspection_notes IS NOT NULL AND length(trim(inspection_notes)) BETWEEN 1 AND 500));

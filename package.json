@@ -1,0 +1,54 @@
+{
+  "name": "accadio-workspace",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "preview": "node scripts/dev.mjs --built",
+    "dev:web": "npm run dev -w @accadio/web",
+    "dev:api": "npm run dev -w @accadio/api",
+    "build": "npm run build -w @accadio/api && npm run build -w @accadio/web",
+    "typecheck": "tsc --noEmit -p apps/api/tsconfig.json && tsc --noEmit -p apps/web/tsconfig.json",
+    "test": "tsx --test apps/api/test/*.test.ts",
+    "test:production-ui": "node apps/web/test/production.e2e.mjs",
+    "format": "prettier --write \"apps/**/*.{ts,tsx,css,mjs,json}\" \"packages/**/*.{ts,json,sql}\" \"scripts/*.mjs\" package.json tsconfig.base.json --ignore-unknown",
+    "db:migrate": "tsx apps/api/src/cli.ts migrate",
+    "setup:local": "tsx apps/api/src/cli.ts local",
+    "admin:bootstrap": "tsx apps/api/src/cli.ts bootstrap",
+    "branches:setup": "tsx apps/api/src/cli.ts branches",
+    "admin:recover": "tsx apps/api/src/cli.ts recover",
+    "release:preflight": "tsx scripts/preflight.mjs",
+    "db:migrate:built": "node apps/api/dist/cli.mjs migrate",
+    "db:export:local": "node scripts/export-local.mjs",
+    "db:import:neon": "node scripts/import-neon.mjs",
+    "assets:transfer": "tsx scripts/transfer-photos.mjs",
+    "verify:neon": "tsx scripts/verify-neon.ts"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite-tools": "^0.5.3",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^24.10.1",
+    "@types/pg": "^8.15.6",
+    "esbuild": "^0.28.2",
+    "jsqr": "^1.4.0",
+    "prettier": "^3.10.2",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "overrides": {
+    "@vercel/cli-config": {
+      "zod": "^4.6.7"
+    }
+  },
+  "dependencies": {
+    "@neon/config": "^1.14.20",
+    "@neon/env": "^2.1.23"
+  }
+}

@@ -1,0 +1,12 @@
+node_modules/
+.next/
+dist/
+.local/
+.env
+.env.*
+!.env.example
+!.env.production.example
+*.tsbuildinfo
+test-results/
+apps/api/migrations/
+.neon

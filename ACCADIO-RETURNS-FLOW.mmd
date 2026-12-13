@@ -1,0 +1,9 @@
+flowchart TD
+  A[Current assigned delivery] -->|Rider reports category and reason| F[Delivery failed]
+  F --> C{Rider accepted custody?}
+  C -->|No| R[Packing/Admin reassigns or withdraws with reason]
+  C -->|Yes| Q[Rider requests return inspection]
+  Q --> P[Return awaiting inspection: rider retains custody]
+  P --> I[Packing/Admin confirms physical inspection and condition]
+  I --> T[Return inspected: evidence retained]
+  T --> N[Later: redelivery, disposition or financial adjustment]

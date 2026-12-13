@@ -1,0 +1,11 @@
+flowchart TD
+  V[Current independent Packing verification] --> T{Order type}
+  T -->|Counter pickup| P[Staff checks and records customer or authorized collector]
+  T -->|Branch order| B[Staff checks and records receiving branch employee]
+  T -->|Delivery| R[Assigned Rider confirms recipient handover]
+  P --> D[Delivered: physical handover evidence stored]
+  B --> D
+  R --> D
+  D --> C[Admin or Packing reviews and completes fulfilment]
+  C --> F[Fulfilment completed with staff/time attribution]
+  F --> M[Payment balance remains independent]

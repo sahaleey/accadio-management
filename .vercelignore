@@ -1,0 +1,6 @@
+.local
+.env
+.env.*
+test-results
+apps/*/test
+**/*.log

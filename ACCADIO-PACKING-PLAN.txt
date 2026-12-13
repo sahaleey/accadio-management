@@ -1,0 +1,36 @@
+ACCADIO — PACKING AND INDEPENDENT VERIFICATION
+Milestone 4
+
+Ready for Packing -> named Packing/Admin checks current revision -> DIFFERENT
+Packing/Admin independently confirms -> verified / eligible for dispatch.
+Production checks and all line releases must be current before either action.
+Unpaid orders remain eligible; Packing verification is independent of money.
+
+Packing checks explicitly cover specifications/quantity, exact inscriptions,
+packaging/accessories and released batch records. The second employee confirms
+the physical checks again; verifying oneself is forbidden even for Admin.
+
+Packing/Admin may put ready or verified work on hold with a mandatory reason.
+The current check/verification becomes invalid. Admin/Production resolves the
+hold by reopening a selected released cake line with a correction reason; the
+order returns to preparation and the actual maker must release that line again.
+Every fresh ready order then needs fresh Packing checks and verification.
+Production reopening of ready work also invalidates any current packing check.
+Direct Production reopening after verification is blocked; use a Packing hold.
+
+Migration 004 adds normalized historical checks, independent-verifier constraints,
+one current check per order, and hold/verified states. Existing records survive.
+Commands use current scopes, actor reauthentication/locking, parent row locking,
+optimistic versions, request/payload deduplication and attributable events.
+Production reads operational hold/check information without financial/contact
+details. Rider access remains closed until the dispatch/custody milestone.
+
+Existing themed order pages gain a Packing workbench, explicit check/verify
+forms, hold/correction forms, current accountability and invalidated history.
+Status filters include on hold and verified. No fake dispatch, invoice or custody
+actions are added. Rider assignment, handover, delivery and documents follow.
+
+Verify role/scope denial, all-line/current-revision requirements, self-verification
+denial, concurrent/replayed commands, holds, readiness invalidation/rework,
+historical evidence and privacy. Exercise two employees through browser UI,
+including mobile. Back up and migrate the stopped local database; no deployment.

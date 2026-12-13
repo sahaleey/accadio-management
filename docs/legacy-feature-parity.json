@@ -1,0 +1,1204 @@
+{
+  "scope": "Implemented legacy behavior compared with current ACCADIO receiving-branches/central-factory application",
+  "referenceRoot": "D:\\accadio-management",
+  "targetRoot": "D:\\accadio-redesign",
+  "date": "2026-12-12",
+  "method": "Static route/UI/schema/test review; original automated tests executed in isolated copy with fresh D1/R2; current suite baseline executed separately. Not a physical printer, camera or phone GPS certification.",
+  "referenceTests": {
+    "passed": 7,
+    "log": "D:\\accadio-redesign\\.local\\legacy-review-7a3c58075bc0493eaff52d623101bd3f\\audit-tests.log"
+  },
+  "counts": {
+    "existing": 78,
+    "reference-placeholder": 2,
+    "changed": 3,
+    "reference-planned": 9
+  },
+  "features": [
+    {
+      "id": "F001",
+      "group": "Access",
+      "feature": "Individual username/password accounts",
+      "status": "existing",
+      "legacy": "src/auth.js:signIn",
+      "current": "apps/api/src/app.ts; apps/api/src/service.ts",
+      "decision": "Keep Argon2, strong passwords and provisioning; do not copy demo passwords.",
+      "sourceFile": "D:\\accadio-management\\src\\auth.js",
+      "sourceLine": 47
+    },
+    {
+      "id": "F002",
+      "group": "Access",
+      "feature": "Separate sessions and sign-out",
+      "status": "existing",
+      "legacy": "src/auth.js:currentUser",
+      "current": "apps/api/src/app.ts; apps/api/src/service.ts",
+      "decision": "Keep absolute/idle expiry, revocation and CSRF protections.",
+      "sourceFile": "D:\\accadio-management\\src\\auth.js",
+      "sourceLine": 31
+    },
+    {
+      "id": "F003",
+      "group": "Access",
+      "feature": "Owner versus ordinary Admin",
+      "status": "existing",
+      "legacy": "src/worker.js:/api/fleet",
+      "current": "apps/api/src/app.ts; apps/api/src/service.ts",
+      "decision": "Owner remains global; receiving-branch Admin remains scoped to its workplace.",
+      "sourceFile": "D:\\accadio-management\\src\\worker.js",
+      "sourceLine": 50
+    },
+    {
+      "id": "F004",
+      "group": "Access",
+      "feature": "Role and brand/location access",
+      "status": "existing",
+      "legacy": "src/orders.js:findOrder",
+      "current": "apps/api/src/app.ts; apps/api/src/service.ts",
+      "decision": "Receiving branches feed ACCADIO Factory; do not restore the old fictional topology.",
+      "sourceFile": "D:\\accadio-management\\src\\orders.js",
+      "sourceLine": 26
+    },
+    {
+      "id": "F005",
+      "group": "Access",
+      "feature": "Login throttling",
+      "status": "existing",
+      "legacy": "src/auth.js:tryLogin",
+      "current": "apps/api/src/app.ts; apps/api/src/service.ts",
+      "decision": "Keep the current server-side rate limits.",
+      "sourceFile": "D:\\accadio-management\\src\\auth.js",
+      "sourceLine": 39
+    },
+    {
+      "id": "F006",
+      "group": "Access",
+      "feature": "Unauthenticated/private resource protection",
+      "status": "existing",
+      "legacy": "src/worker.js:accessEvidence",
+      "current": "apps/api/src/app.ts; apps/api/src/service.ts",
+      "decision": "Keep backend authorization on every read and command.",
+      "sourceFile": "D:\\accadio-management\\src\\worker.js",
+      "sourceLine": 67
+    },
+    {
+      "id": "F007",
+      "group": "Workspace",
+      "feature": "Owner/Admin overview",
+      "status": "existing",
+      "legacy": "public/app.js:home; public/app.css",
+      "current": "apps/web/components/workspace-app.tsx; apps/web/components/dashboard.tsx",
+      "decision": "Current dashboards provide operational and financial metrics.",
+      "sourceFile": "D:\\accadio-management\\public\\app.js",
+      "sourceLine": 14
+    },
+    {
+      "id": "F008",
+      "group": "Workspace",
+      "feature": "Packing desk",
+      "status": "existing",
+      "legacy": "public/app.js:home; public/app.css",
+      "current": "apps/web/components/workspace-app.tsx; apps/web/components/dashboard.tsx",
+      "decision": "Current Packing dashboard and queues cover the role.",
+      "sourceFile": "D:\\accadio-management\\public\\app.js",
+      "sourceLine": 14
+    },
+    {
+      "id": "F009",
+      "group": "Workspace",
+      "feature": "Production home",
+      "status": "existing",
+      "legacy": "public/app.js:home; public/app.css",
+      "current": "apps/web/components/workspace-app.tsx; apps/web/components/dashboard.tsx",
+      "decision": "Current Production dashboard and workbench cover the role.",
+      "sourceFile": "D:\\accadio-management\\public\\app.js",
+      "sourceLine": 14
+    },
+    {
+      "id": "F010",
+      "group": "Workspace",
+      "feature": "Rider home and assigned deliveries",
+      "status": "existing",
+      "legacy": "public/app.js:home; public/app.css",
+      "current": "apps/web/components/workspace-app.tsx; apps/web/components/dashboard.tsx",
+      "decision": "Current Rider dashboard and own-delivery routes cover the role.",
+      "sourceFile": "D:\\accadio-management\\public\\app.js",
+      "sourceLine": 14
+    },
+    {
+      "id": "F011",
+      "group": "Workspace",
+      "feature": "Responsive sidebar and mobile menu",
+      "status": "existing",
+      "legacy": "public/app.js:home; public/app.css",
+      "current": "apps/web/components/workspace-app.tsx; apps/web/components/dashboard.tsx",
+      "decision": "Retain current theme and responsive navigation.",
+      "sourceFile": "D:\\accadio-management\\public\\app.js",
+      "sourceLine": 14
+    },
+    {
+      "id": "F012",
+      "group": "Workspace",
+      "feature": "Refresh and live workspace polling",
+      "status": "existing",
+      "legacy": "public/app.js:home; public/app.css",
+      "current": "apps/web/components/orders-screen.tsx; apps/web/components/rider-screen.tsx; apps/web/components/alerts-screen.tsx: visible safe polling",
+      "decision": "Manual refresh and fleet/shift polling exist. Restore order/alert workspace auto-refresh without overwriting active forms; a unified alert poller is missing.",
+      "sourceFile": "D:\\accadio-management\\public\\app.js",
+      "sourceLine": 14,
+      "validation": "Accepted: 98 API tests, type checks and production build pass. Isolated browser workflow covers all five role reports at 1440/390/320px, customer balances, branch sheet filters, pre-acceptance image upload, card/prepaid reference inputs and refresh-safe open forms. API checks cover IST boundaries, all-page totals, privacy, own-Rider assignments, wrong-branch filters, pending-payment balances and read-only reporting. No database migration/data reset."
+    },
+    {
+      "id": "F013",
+      "group": "Workspace",
+      "feature": "Unicode and IST dates",
+      "status": "existing",
+      "legacy": "public/app.js:home; public/app.css",
+      "current": "apps/web/components/workspace-app.tsx; apps/web/components/dashboard.tsx",
+      "decision": "Keep Malayalam values and Asia/Kolkata display.",
+      "sourceFile": "D:\\accadio-management\\public\\app.js",
+      "sourceLine": 14
+    },
+    {
+      "id": "F014",
+      "group": "Workspace",
+      "feature": "Accessible controls and status feedback",
+      "status": "existing",
+      "legacy": "public/app.js:home; public/app.css",
+      "current": "apps/web/components/workspace-app.tsx; apps/web/components/dashboard.tsx",
+      "decision": "Retain focus styles, dialog semantics, labels and no-overflow mobile layouts.",
+      "sourceFile": "D:\\accadio-management\\public\\app.js",
+      "sourceLine": 14
+    },
+    {
+      "id": "F015",
+      "group": "Booking",
+      "feature": "Delivery, pickup and branch orders",
+      "status": "existing",
+      "legacy": "src/orders.js:orderInput; src/orders.js:createOrder",
+      "current": "apps/api/src/orders.ts; apps/web/components/orders-screen.tsx",
+      "decision": "All three order types are supported.",
+      "sourceFile": "D:\\accadio-management\\src\\orders.js",
+      "sourceLine": 106
+    },
+    {
+      "id": "F016",
+      "group": "Booking",
+      "feature": "Receiving branch and factory routing",
+      "status": "existing",
+      "legacy": "src/orders.js:orderInput; src/orders.js:createOrder",
+      "current": "apps/api/src/orders.ts; apps/web/components/orders-screen.tsx",
+      "decision": "Already restored; factory is the production destination.",
+      "sourceFile": "D:\\accadio-management\\src\\orders.js",
+      "sourceLine": 106
+    },
+    {
+      "id": "F017",
+      "group": "Booking",
+      "feature": "Customer and recipient details",
+      "status": "existing",
+      "legacy": "src/orders.js:orderInput; src/orders.js:createOrder",
+      "current": "apps/api/src/orders.ts; apps/web/components/orders-screen.tsx",
+      "decision": "Current customer/recipient phone separation improves the old single-contact field.",
+      "sourceFile": "D:\\accadio-management\\src\\orders.js",
+      "sourceLine": 106
+    },
+    {
+      "id": "F018",
+      "group": "Booking",
+      "feature": "Address, landmark and delivery instructions",
+      "status": "existing",
+      "legacy": "src/orders.js:orderInput; src/orders.js:createOrder",
+      "current": "apps/api/src/orders.ts; apps/web/components/orders-screen.tsx",
+      "decision": "Already present.",
+      "sourceFile": "D:\\accadio-management\\src\\orders.js",
+      "sourceLine": 106
+    },
+    {
+      "id": "F019",
+      "group": "Booking",
+      "feature": "Due date and due time",
+      "status": "existing",
+      "legacy": "src/orders.js:orderInput; src/orders.js:createOrder",
+      "current": "apps/api/src/orders.ts; apps/web/components/orders-screen.tsx",
+      "decision": "Already present with stricter validation.",
+      "sourceFile": "D:\\accadio-management\\src\\orders.js",
+      "sourceLine": 106
+    },
+    {
+      "id": "F020",
+      "group": "Booking",
+      "feature": "One to twelve cake lines",
+      "status": "existing",
+      "legacy": "src/orders.js:orderInput; src/orders.js:createOrder",
+      "current": "apps/api/src/orders.ts; apps/web/components/orders-screen.tsx",
+      "decision": "Already present with stable line IDs.",
+      "sourceFile": "D:\\accadio-management\\src\\orders.js",
+      "sourceLine": 106
+    },
+    {
+      "id": "F021",
+      "group": "Booking",
+      "feature": "Flavour, weight and quantity",
+      "status": "existing",
+      "legacy": "src/orders.js:orderInput; src/orders.js:createOrder",
+      "current": "apps/api/src/orders.ts; apps/web/components/orders-screen.tsx",
+      "decision": "Already present.",
+      "sourceFile": "D:\\accadio-management\\src\\orders.js",
+      "sourceLine": 106
+    },
+    {
+      "id": "F022",
+      "group": "Booking",
+      "feature": "Cake shape and design instructions",
+      "status": "existing",
+      "legacy": "src/orders.js:orderInput; src/orders.js:createOrder",
+      "current": "apps/api/src/orders.ts; apps/web/components/orders-screen.tsx",
+      "decision": "Already present.",
+      "sourceFile": "D:\\accadio-management\\src\\orders.js",
+      "sourceLine": 106
+    },
+    {
+      "id": "F023",
+      "group": "Booking",
+      "feature": "Exact inscription, accessories and packaging",
+      "status": "existing",
+      "legacy": "src/orders.js:orderInput; src/orders.js:createOrder",
+      "current": "apps/api/src/orders.ts; apps/web/components/orders-screen.tsx",
+      "decision": "Already present.",
+      "sourceFile": "D:\\accadio-management\\src\\orders.js",
+      "sourceLine": 106
+    },
+    {
+      "id": "F024",
+      "group": "Booking",
+      "feature": "Delivery charge and discount",
+      "status": "existing",
+      "legacy": "src/orders.js:orderInput; src/orders.js:createOrder",
+      "current": "apps/api/src/orders.ts; apps/web/components/orders-screen.tsx",
+      "decision": "Already present, exact integer paise.",
+      "sourceFile": "D:\\accadio-management\\src\\orders.js",
+      "sourceLine": 106
+    },
+    {
+      "id": "F025",
+      "group": "Booking",
+      "feature": "Advance and payment method/reference",
+      "status": "existing",
+      "legacy": "src/orders.js:orderInput; src/orders.js:createOrder",
+      "current": "apps/api/src/orders.ts; apps/web/components/orders-screen.tsx",
+      "decision": "Already present with independent receipt review.",
+      "sourceFile": "D:\\accadio-management\\src\\orders.js",
+      "sourceLine": 106
+    },
+    {
+      "id": "F026",
+      "group": "Booking",
+      "feature": "Duplicate warning and confirmation",
+      "status": "existing",
+      "legacy": "src/orders.js:orderInput; src/orders.js:createOrder",
+      "current": "apps/api/src/orders.ts; apps/web/components/orders-screen.tsx",
+      "decision": "Already present; reasoned override improves the old checkbox.",
+      "sourceFile": "D:\\accadio-management\\src\\orders.js",
+      "sourceLine": 106
+    },
+    {
+      "id": "F027",
+      "group": "Booking",
+      "feature": "Save draft and submit to Production",
+      "status": "existing",
+      "legacy": "src/orders.js:orderInput; src/orders.js:createOrder",
+      "current": "apps/api/src/orders.ts; apps/web/components/orders-screen.tsx",
+      "decision": "Already present.",
+      "sourceFile": "D:\\accadio-management\\src\\orders.js",
+      "sourceLine": 106
+    },
+    {
+      "id": "F028",
+      "group": "Booking",
+      "feature": "Immutable activity history and optimistic versions",
+      "status": "existing",
+      "legacy": "src/orders.js:orderInput; src/orders.js:createOrder",
+      "current": "apps/api/src/orders.ts; apps/web/components/orders-screen.tsx",
+      "decision": "Current transaction and idempotency handling is stronger.",
+      "sourceFile": "D:\\accadio-management\\src\\orders.js",
+      "sourceLine": 106
+    },
+    {
+      "id": "F029",
+      "group": "Booking",
+      "feature": "Design/bulk flags",
+      "status": "existing",
+      "legacy": "public/app.js:newForm",
+      "current": "packages/database/migrations/016_alerts_amendments.sql; apps/api/src/alerts.ts; apps/api/src/production.ts; apps/web/components/alerts-screen.tsx; apps/web/components/amendments-panel.tsx",
+      "decision": "Flags exist; their two-day reminder behavior is missing.",
+      "sourceFile": "D:\\accadio-management\\public\\app.js",
+      "sourceLine": 450,
+      "validation": "Accepted: 77 API tests pass; isolated browser workflow covers scoped inbox, persistent acknowledgement, opt-in sound, revision review, escaped Malayalam/text, blocked stale documents, and fresh independent Packing verification. Existing 39 tables and credentials preserved through migration."
+    },
+    {
+      "id": "F030",
+      "group": "Booking",
+      "feature": "Private design photo upload and viewing",
+      "status": "existing",
+      "legacy": "src/worker.js:accessEvidence",
+      "current": "apps/api/src/orders.ts:/assets; apps/web/components/orders-screen.tsx: submitted uploads before acceptance",
+      "decision": "Draft uploads exist with real image decoding. Old app also allows submitted-state uploads; add a controlled pre-acceptance attachment path.",
+      "sourceFile": "D:\\accadio-management\\src\\worker.js",
+      "sourceLine": 67,
+      "validation": "Accepted: 98 API tests, type checks and production build pass. Isolated browser workflow covers all five role reports at 1440/390/320px, customer balances, branch sheet filters, pre-acceptance image upload, card/prepaid reference inputs and refresh-safe open forms. API checks cover IST boundaries, all-page totals, privacy, own-Rider assignments, wrong-branch filters, pending-payment balances and read-only reporting. No database migration/data reset."
+    },
+    {
+      "id": "F031",
+      "group": "Production",
+      "feature": "Production acceptance",
+      "status": "existing",
+      "legacy": "src/orders.js:changeOrder",
+      "current": "apps/api/src/production.ts; apps/web/components/production-panel.tsx",
+      "decision": "Keep one winning concurrent acceptance and accepted-by identity.",
+      "sourceFile": "D:\\accadio-management\\src\\orders.js",
+      "sourceLine": 200
+    },
+    {
+      "id": "F032",
+      "group": "Production",
+      "feature": "Per-line maker assignment and reasoned reassignment",
+      "status": "existing",
+      "legacy": "src/orders.js:changeOrder",
+      "current": "apps/api/src/production.ts; apps/web/components/production-panel.tsx",
+      "decision": "Keep eligible factory makers and previous assignment history.",
+      "sourceFile": "D:\\accadio-management\\src\\orders.js",
+      "sourceLine": 200
+    },
+    {
+      "id": "F033",
+      "group": "Production",
+      "feature": "Named actual maker, batch and ingredient notes",
+      "status": "existing",
+      "legacy": "src/orders.js:changeOrder",
+      "current": "apps/api/src/production.ts; apps/web/components/production-panel.tsx",
+      "decision": "Keep strict actual-assignee requirement; old app allowed another maker with a reason.",
+      "sourceFile": "D:\\accadio-management\\src\\orders.js",
+      "sourceLine": 200
+    },
+    {
+      "id": "F034",
+      "group": "Production",
+      "feature": "Per-line quality release and partial readiness",
+      "status": "existing",
+      "legacy": "src/orders.js:changeOrder",
+      "current": "apps/api/src/production.ts; apps/web/components/production-panel.tsx",
+      "decision": "All cake lines must be released before Packing.",
+      "sourceFile": "D:\\accadio-management\\src\\orders.js",
+      "sourceLine": 200
+    },
+    {
+      "id": "F035",
+      "group": "Production",
+      "feature": "Reopening held work with reasons",
+      "status": "existing",
+      "legacy": "src/orders.js:changeOrder",
+      "current": "apps/api/src/production.ts; apps/web/components/production-panel.tsx",
+      "decision": "Current rework flow preserves history and invalidates Packing checks.",
+      "sourceFile": "D:\\accadio-management\\src\\orders.js",
+      "sourceLine": 200
+    },
+    {
+      "id": "F036",
+      "group": "Production",
+      "feature": "Revise exact inscription after submission",
+      "status": "existing",
+      "legacy": "src/orders.js:revise",
+      "current": "packages/database/migrations/016_alerts_amendments.sql; apps/api/src/alerts.ts; apps/api/src/production.ts; apps/web/components/alerts-screen.tsx; apps/web/components/amendments-panel.tsx",
+      "decision": "Add an audited amendment command before dispatch/custody; retain old/new text and reason, increment revision, invalidate affected releases and Packing checks.",
+      "sourceFile": "D:\\accadio-management\\src\\orders.js",
+      "sourceLine": 264,
+      "validation": "Accepted: 77 API tests pass; isolated browser workflow covers scoped inbox, persistent acknowledgement, opt-in sound, revision review, escaped Malayalam/text, blocked stale documents, and fresh independent Packing verification. Existing 39 tables and credentials preserved through migration."
+    },
+    {
+      "id": "F037",
+      "group": "Production",
+      "feature": "Acknowledge revised specifications",
+      "status": "existing",
+      "legacy": "src/orders.js:ack_revision",
+      "current": "packages/database/migrations/016_alerts_amendments.sql; apps/api/src/alerts.ts; apps/api/src/production.ts; apps/web/components/alerts-screen.tsx; apps/web/components/amendments-panel.tsx",
+      "decision": "Add a current-revision acknowledgement gate before further preparation/release and Packing.",
+      "sourceFile": "D:\\accadio-management\\src\\orders.js",
+      "sourceLine": 282,
+      "validation": "Accepted: 77 API tests pass; isolated browser workflow covers scoped inbox, persistent acknowledgement, opt-in sound, revision review, escaped Malayalam/text, blocked stale documents, and fresh independent Packing verification. Existing 39 tables and credentials preserved through migration."
+    },
+    {
+      "id": "F038",
+      "group": "Production",
+      "feature": "Production weight and due-by time filters",
+      "status": "existing",
+      "legacy": "public/app.js:tableFilters; public/app.js:applyFilters",
+      "current": "apps/api/src/orders.ts; apps/web/components/orders-screen.tsx: exact weight and daily IST due-time filters",
+      "decision": "Add server-side, scope-safe filters; distinguish due-by time from date range.",
+      "sourceFile": "D:\\accadio-management\\public\\app.js",
+      "sourceLine": 246,
+      "validation": "Accepted: 98 API tests, type checks and production build pass. Isolated browser workflow covers all five role reports at 1440/390/320px, customer balances, branch sheet filters, pre-acceptance image upload, card/prepaid reference inputs and refresh-safe open forms. API checks cover IST boundaries, all-page totals, privacy, own-Rider assignments, wrong-branch filters, pending-payment balances and read-only reporting. No database migration/data reset."
+    },
+    {
+      "id": "F039",
+      "group": "Production",
+      "feature": "Dedicated branch-order production sheet",
+      "status": "existing",
+      "legacy": "public/app.js:view (branch)",
+      "current": "apps/web/components/orders-screen.tsx: Branch production sheet shortcut",
+      "decision": "Branch orders exist, but a dedicated type filter or sheet shortcut is missing.",
+      "sourceFile": "D:\\accadio-management\\public\\app.js",
+      "sourceLine": 36,
+      "validation": "Accepted: 98 API tests, type checks and production build pass. Isolated browser workflow covers all five role reports at 1440/390/320px, customer balances, branch sheet filters, pre-acceptance image upload, card/prepaid reference inputs and refresh-safe open forms. API checks cover IST boundaries, all-page totals, privacy, own-Rider assignments, wrong-branch filters, pending-payment balances and read-only reporting. No database migration/data reset."
+    },
+    {
+      "id": "F040",
+      "group": "Packing",
+      "feature": "Packing physical confirmations",
+      "status": "existing",
+      "legacy": "src/orders.js:pack/verify/hold",
+      "current": "apps/api/src/packing.ts; apps/web/components/packing-panel.tsx",
+      "decision": "Current separate specification, inscription, packaging and batch checks cover the old single checkbox.",
+      "sourceFile": "D:\\accadio-management\\src\\orders.js",
+      "sourceLine": 1
+    },
+    {
+      "id": "F041",
+      "group": "Packing",
+      "feature": "Independent verifier",
+      "status": "existing",
+      "legacy": "src/orders.js:pack/verify/hold",
+      "current": "apps/api/src/packing.ts; apps/web/components/packing-panel.tsx",
+      "decision": "Keep a different authorized employee; factory Packing/management handle factory verification.",
+      "sourceFile": "D:\\accadio-management\\src\\orders.js",
+      "sourceLine": 1
+    },
+    {
+      "id": "F042",
+      "group": "Packing",
+      "feature": "Hold and re-verification after rework",
+      "status": "existing",
+      "legacy": "src/orders.js:pack/verify/hold",
+      "current": "apps/api/src/packing.ts; apps/web/components/packing-panel.tsx",
+      "decision": "Already present; stale releases cannot be reused.",
+      "sourceFile": "D:\\accadio-management\\src\\orders.js",
+      "sourceLine": 1
+    },
+    {
+      "id": "F043",
+      "group": "Documents",
+      "feature": "Customer invoice with its own document number",
+      "status": "existing",
+      "legacy": "src/print.js; src/worker.js:/print",
+      "current": "packages/database/migrations/015_documents.sql; apps/api/src/documents.ts; apps/web/components/documents.tsx; apps/web/app/documents.css",
+      "decision": "Generate after current Packing verification; separate from order ID. Customer document must exclude internal batch/QR details.",
+      "sourceFile": "D:\\accadio-management\\src\\print.js",
+      "sourceLine": 1,
+      "validation": "API tests cover role/branch authorization, stable number pairs, revision/hold gates, finance privacy and actual QR decoding. Isolated browser QA covers A4/76mm PDF output, mobile overflow, print refresh and sign-in continuation; physical printer hardware remains untested."
+    },
+    {
+      "id": "F044",
+      "group": "Documents",
+      "feature": "Internal packing slip with its own number",
+      "status": "existing",
+      "legacy": "src/print.js; src/worker.js:/print",
+      "current": "packages/database/migrations/015_documents.sql; apps/api/src/documents.ts; apps/web/components/documents.tsx; apps/web/app/documents.css",
+      "decision": "Include exact specifications, revision, batch, makers, packer, verifier and custody details; exclude customer financial totals.",
+      "sourceFile": "D:\\accadio-management\\src\\print.js",
+      "sourceLine": 1,
+      "validation": "API tests cover role/branch authorization, stable number pairs, revision/hold gates, finance privacy and actual QR decoding. Isolated browser QA covers A4/76mm PDF output, mobile overflow, print refresh and sign-in continuation; physical printer hardware remains untested."
+    },
+    {
+      "id": "F045",
+      "group": "Documents",
+      "feature": "A4 print layout",
+      "status": "existing",
+      "legacy": "src/print.js; src/worker.js:/print",
+      "current": "packages/database/migrations/015_documents.sql; apps/api/src/documents.ts; apps/web/components/documents.tsx; apps/web/app/documents.css",
+      "decision": "Provide browser-print HTML and print CSS; physical printer testing remains separate.",
+      "sourceFile": "D:\\accadio-management\\src\\print.js",
+      "sourceLine": 1,
+      "validation": "API tests cover role/branch authorization, stable number pairs, revision/hold gates, finance privacy and actual QR decoding. Isolated browser QA covers A4/76mm PDF output, mobile overflow, print refresh and sign-in continuation; physical printer hardware remains untested."
+    },
+    {
+      "id": "F046",
+      "group": "Documents",
+      "feature": "Fixed-width thermal print layout",
+      "status": "existing",
+      "legacy": "src/print.js; src/worker.js:/print",
+      "current": "packages/database/migrations/015_documents.sql; apps/api/src/documents.ts; apps/web/components/documents.tsx; apps/web/app/documents.css",
+      "decision": "Reference uses 76 mm; provide a documented matching layout rather than claiming a configured printer.",
+      "sourceFile": "D:\\accadio-management\\src\\print.js",
+      "sourceLine": 1,
+      "validation": "API tests cover role/branch authorization, stable number pairs, revision/hold gates, finance privacy and actual QR decoding. Isolated browser QA covers A4/76mm PDF output, mobile overflow, print refresh and sign-in continuation; physical printer hardware remains untested."
+    },
+    {
+      "id": "F047",
+      "group": "Documents",
+      "feature": "Authenticated staff handover QR",
+      "status": "existing",
+      "legacy": "src/print.js; src/worker.js:/print",
+      "current": "packages/database/migrations/015_documents.sql; apps/api/src/documents.ts; apps/web/components/documents.tsx; apps/web/app/documents.css",
+      "decision": "QR opens the correct order after login, enforces branch/role access, and never confirms custody automatically.",
+      "sourceFile": "D:\\accadio-management\\src\\print.js",
+      "sourceLine": 1,
+      "validation": "API tests cover role/branch authorization, stable number pairs, revision/hold gates, finance privacy and actual QR decoding. Isolated browser QA covers A4/76mm PDF output, mobile overflow, print refresh and sign-in continuation; physical printer hardware remains untested."
+    },
+    {
+      "id": "F048",
+      "group": "Documents",
+      "feature": "Document access tied to current verification",
+      "status": "existing",
+      "legacy": "src/print.js; src/worker.js:/print",
+      "current": "packages/database/migrations/015_documents.sql; apps/api/src/documents.ts; apps/web/components/documents.tsx; apps/web/app/documents.css",
+      "decision": "Return a controlled state error for unverified or superseded revisions; protect printable endpoints as well as UI links.",
+      "sourceFile": "D:\\accadio-management\\src\\print.js",
+      "sourceLine": 1,
+      "validation": "API tests cover role/branch authorization, stable number pairs, revision/hold gates, finance privacy and actual QR decoding. Isolated browser QA covers A4/76mm PDF output, mobile overflow, print refresh and sign-in continuation; physical printer hardware remains untested."
+    },
+    {
+      "id": "F049",
+      "group": "Dispatch/delivery",
+      "feature": "Rider assignment and reassignment before custody",
+      "status": "existing",
+      "legacy": "src/orders.js:assign/accept_pickup/out/arrive/deliver/return/complete",
+      "current": "apps/api/src/dispatch.ts; apps/api/src/fulfilment.ts",
+      "decision": "Current eligibility, reason, withdrawn assignment history and immutable custody rules cover it.",
+      "sourceFile": "D:\\accadio-management\\src\\orders.js",
+      "sourceLine": 1
+    },
+    {
+      "id": "F050",
+      "group": "Dispatch/delivery",
+      "feature": "Recipient, availability, vehicle and box checks",
+      "status": "existing",
+      "legacy": "src/orders.js:assign/accept_pickup/out/arrive/deliver/return/complete",
+      "current": "apps/api/src/dispatch.ts; apps/api/src/fulfilment.ts",
+      "decision": "Current dispatch form covers the old confirmation checklist.",
+      "sourceFile": "D:\\accadio-management\\src\\orders.js",
+      "sourceLine": 1
+    },
+    {
+      "id": "F051",
+      "group": "Dispatch/delivery",
+      "feature": "Collectible amount at assignment",
+      "status": "existing",
+      "legacy": "src/orders.js:assign/accept_pickup/out/arrive/deliver/return/complete",
+      "current": "apps/api/src/dispatch.ts; apps/api/src/fulfilment.ts",
+      "decision": "Current assignment snapshot plus current due are present.",
+      "sourceFile": "D:\\accadio-management\\src\\orders.js",
+      "sourceLine": 1
+    },
+    {
+      "id": "F052",
+      "group": "Dispatch/delivery",
+      "feature": "Rider physical custody acceptance",
+      "status": "existing",
+      "legacy": "src/orders.js:assign/accept_pickup/out/arrive/deliver/return/complete",
+      "current": "apps/api/src/dispatch.ts; apps/api/src/fulfilment.ts",
+      "decision": "Already present with GPS/duty safeguards beyond the original.",
+      "sourceFile": "D:\\accadio-management\\src\\orders.js",
+      "sourceLine": 1
+    },
+    {
+      "id": "F053",
+      "group": "Dispatch/delivery",
+      "feature": "Start journey, arrive and confirm receiver",
+      "status": "existing",
+      "legacy": "src/orders.js:assign/accept_pickup/out/arrive/deliver/return/complete",
+      "current": "apps/api/src/dispatch.ts; apps/api/src/fulfilment.ts",
+      "decision": "Already present; preserve current customer-code verification.",
+      "sourceFile": "D:\\accadio-management\\src\\orders.js",
+      "sourceLine": 1
+    },
+    {
+      "id": "F054",
+      "group": "Dispatch/delivery",
+      "feature": "Recipient telephone link",
+      "status": "existing",
+      "legacy": "src/orders.js:assign/accept_pickup/out/arrive/deliver/return/complete",
+      "current": "apps/api/src/dispatch.ts; apps/api/src/fulfilment.ts",
+      "decision": "Already present.",
+      "sourceFile": "D:\\accadio-management\\src\\orders.js",
+      "sourceLine": 1
+    },
+    {
+      "id": "F055",
+      "group": "Dispatch/delivery",
+      "feature": "Failed delivery, return request and inspected return",
+      "status": "existing",
+      "legacy": "src/orders.js:assign/accept_pickup/out/arrive/deliver/return/complete",
+      "current": "apps/api/src/dispatch.ts; apps/api/src/fulfilment.ts",
+      "decision": "Current categorical failure/inspection flow improves the old free-text process.",
+      "sourceFile": "D:\\accadio-management\\src\\orders.js",
+      "sourceLine": 1
+    },
+    {
+      "id": "F056",
+      "group": "Dispatch/delivery",
+      "feature": "Counter/branch physical handover",
+      "status": "existing",
+      "legacy": "src/orders.js:assign/accept_pickup/out/arrive/deliver/return/complete",
+      "current": "apps/api/src/dispatch.ts; apps/api/src/fulfilment.ts",
+      "decision": "Already restored; retains staff/receiver evidence.",
+      "sourceFile": "D:\\accadio-management\\src\\orders.js",
+      "sourceLine": 1
+    },
+    {
+      "id": "F057",
+      "group": "Dispatch/delivery",
+      "feature": "Completion independent of payment",
+      "status": "existing",
+      "legacy": "src/orders.js:assign/accept_pickup/out/arrive/deliver/return/complete",
+      "current": "apps/api/src/dispatch.ts; apps/api/src/fulfilment.ts",
+      "decision": "Already present; never force a paid status from fulfilment completion.",
+      "sourceFile": "D:\\accadio-management\\src\\orders.js",
+      "sourceLine": 1
+    },
+    {
+      "id": "F058",
+      "group": "Dispatch/delivery",
+      "feature": "Optional delivery/counter handover photo",
+      "status": "existing",
+      "legacy": "src/worker.js:accessEvidence; public/app.js:actionForm",
+      "current": "packages/database/migrations/017_handover_proofs.sql; apps/api/src/proofs.ts; apps/api/src/dispatch.ts; apps/api/src/fulfilment.ts; apps/web/components/handover-photos.tsx",
+      "decision": "Add private proof storage, state/assignment checks, image decoding, retry safety, retention and authorized viewing. Photo supplements the OTP; it must not bypass it.",
+      "sourceFile": "D:\\accadio-management\\src\\worker.js",
+      "sourceLine": 67,
+      "validation": "83 API tests pass, including private decoding/metadata stripping, scoped reads, expired/revision/assignment rejection, transactional linkage, unchanged GPS/OTP and unused-photo retention. Isolated browser workflow covers Rider and counter photo upload/view, optional branch handover and encoded non-Google directions link. All 41 pre-existing tables and credentials preserved."
+    },
+    {
+      "id": "F059",
+      "group": "Dispatch/delivery",
+      "feature": "Open external navigation for recipient address",
+      "status": "existing",
+      "legacy": "public/app.js:orderActions",
+      "current": "apps/web/components/rider-screen.tsx: Apple Maps directions",
+      "decision": "Reference links to Google directions. User explicitly requested non-Google tracking; use a suitable non-Google navigation link and keep OSM fleet tracking.",
+      "sourceFile": "D:\\accadio-management\\public\\app.js",
+      "sourceLine": 338,
+      "validation": "83 API tests pass, including private decoding/metadata stripping, scoped reads, expired/revision/assignment rejection, transactional linkage, unchanged GPS/OTP and unused-photo retention. Isolated browser workflow covers Rider and counter photo upload/view, optional branch handover and encoded non-Google directions link. All 41 pre-existing tables and credentials preserved."
+    },
+    {
+      "id": "F060",
+      "group": "Payments",
+      "feature": "Customer due versus pending versus verified receipts",
+      "status": "existing",
+      "legacy": "src/shared.js:ledger; src/orders.js:paymentAction",
+      "current": "apps/api/src/orders.ts; apps/api/src/collections.ts",
+      "decision": "Current ledger already separates these values.",
+      "sourceFile": "D:\\accadio-management\\src\\shared.js",
+      "sourceLine": 49
+    },
+    {
+      "id": "F061",
+      "group": "Payments",
+      "feature": "Independent receipt verification",
+      "status": "existing",
+      "legacy": "src/shared.js:ledger; src/orders.js:paymentAction",
+      "current": "apps/api/src/orders.ts; apps/api/src/collections.ts",
+      "decision": "Already present; current rejection handling is an improvement.",
+      "sourceFile": "D:\\accadio-management\\src\\shared.js",
+      "sourceLine": 49
+    },
+    {
+      "id": "F062",
+      "group": "Payments",
+      "feature": "Split receipts and unique non-cash references",
+      "status": "existing",
+      "legacy": "src/shared.js:ledger; src/orders.js:paymentAction",
+      "current": "apps/api/src/orders.ts; apps/api/src/collections.ts",
+      "decision": "Current payments support cash/UPI/bank/card/prepaid at booking/management level.",
+      "sourceFile": "D:\\accadio-management\\src\\shared.js",
+      "sourceLine": 49
+    },
+    {
+      "id": "F063",
+      "group": "Payments",
+      "feature": "Rider cash and partial actual cash received",
+      "status": "existing",
+      "legacy": "src/shared.js:ledger; src/orders.js:paymentAction",
+      "current": "apps/api/src/orders.ts; apps/api/src/collections.ts",
+      "decision": "Current collection and settlement history covers physical receiving, but not the rider-reported pending-handover workflow.",
+      "sourceFile": "D:\\accadio-management\\src\\shared.js",
+      "sourceLine": 49
+    },
+    {
+      "id": "F064",
+      "group": "Payments",
+      "feature": "Retry-safe financial records",
+      "status": "existing",
+      "legacy": "src/shared.js:ledger; src/orders.js:paymentAction",
+      "current": "apps/api/src/orders.ts; apps/api/src/collections.ts",
+      "decision": "Current transactions and exact paise calculations are stronger.",
+      "sourceFile": "D:\\accadio-management\\src\\shared.js",
+      "sourceLine": 49
+    },
+    {
+      "id": "F065",
+      "group": "Payments",
+      "feature": "Rider reports a pending cash handover",
+      "status": "existing",
+      "legacy": "src/orders.js:paymentAction (handover)",
+      "current": "packages/database/migrations/018_cash_handovers.sql; apps/api/src/cash-handovers.ts; apps/api/src/collections.ts; apps/web/components/cash-handover-panel.tsx; apps/web/components/collections-screen.tsx",
+      "decision": "Add rider handover proposals and independent receiver confirmation. Pending proposals reserve availability without reducing physical cash liability; receipt rejection must not erase it.",
+      "sourceFile": "D:\\accadio-management\\src\\orders.js",
+      "sourceLine": 399,
+      "validation": "90 API tests pass. Reports reserve unreceived cash; concurrent confirmations/direct receipts cannot double-consume it. Tests cover branch/own-Rider scope, partial receipt, rejection/cancellation, fresh authentication, self-approval after role change, retries and rejected-receipt liability. Browser workflow verifies Rider pending report and independent partial receipt without payment verification. All 42 existing data tables and credentials preserved."
+    },
+    {
+      "id": "F066",
+      "group": "Payments",
+      "feature": "Pending-handover total and verification controls",
+      "status": "existing",
+      "legacy": "public/app.js:funds; src/shared.js:ledger",
+      "current": "packages/database/migrations/018_cash_handovers.sql; apps/api/src/cash-handovers.ts; apps/api/src/collections.ts; apps/web/components/cash-handover-panel.tsx; apps/web/components/collections-screen.tsx",
+      "decision": "Show pending proposals separately from actual branch receipts, prevent duplicate proposals and over-confirmation, and preserve partial handovers.",
+      "sourceFile": "D:\\accadio-management\\public\\app.js",
+      "sourceLine": 371,
+      "validation": "90 API tests pass. Reports reserve unreceived cash; concurrent confirmations/direct receipts cannot double-consume it. Tests cover branch/own-Rider scope, partial receipt, rejection/cancellation, fresh authentication, self-approval after role change, retries and rejected-receipt liability. Browser workflow verifies Rider pending report and independent partial receipt without payment verification. All 42 existing data tables and credentials preserved."
+    },
+    {
+      "id": "F067",
+      "group": "Payments",
+      "feature": "Card/prepaid collection reports by Rider",
+      "status": "existing",
+      "legacy": "src/orders.js:paymentMethods",
+      "current": "apps/api/src/collections.ts; apps/web/components/collections-screen.tsx: five receipt methods with independent verification",
+      "decision": "Old Rider supports all five receipt methods; current Rider supports cash/UPI/bank. Add only with reference validation and no implication of card processing.",
+      "sourceFile": "D:\\accadio-management\\src\\orders.js",
+      "sourceLine": 5,
+      "validation": "Accepted: 98 API tests, type checks and production build pass. Isolated browser workflow covers all five role reports at 1440/390/320px, customer balances, branch sheet filters, pre-acceptance image upload, card/prepaid reference inputs and refresh-safe open forms. API checks cover IST boundaries, all-page totals, privacy, own-Rider assignments, wrong-branch filters, pending-payment balances and read-only reporting. No database migration/data reset."
+    },
+    {
+      "id": "F068",
+      "group": "Payments",
+      "feature": "Dedicated customer receivables screen",
+      "status": "existing",
+      "legacy": "public/app.js:view (cash)",
+      "current": "apps/api/src/reports.ts:/receivables; apps/web/components/reports-screen.tsx",
+      "decision": "Dashboard has receivables and wallet has Rider collections. Add searchable delivered/unpaid customer-order listing including orders with no Rider collection.",
+      "sourceFile": "D:\\accadio-management\\public\\app.js",
+      "sourceLine": 36,
+      "validation": "Accepted: 98 API tests, type checks and production build pass. Isolated browser workflow covers all five role reports at 1440/390/320px, customer balances, branch sheet filters, pre-acceptance image upload, card/prepaid reference inputs and refresh-safe open forms. API checks cover IST boundaries, all-page totals, privacy, own-Rider assignments, wrong-branch filters, pending-payment balances and read-only reporting. No database migration/data reset."
+    },
+    {
+      "id": "F069",
+      "group": "Alerts",
+      "feature": "Per-order alerts inbox and navigation badge",
+      "status": "existing",
+      "legacy": "src/orders.js:workspace; public/app.js:refresh/alertsList",
+      "current": "packages/database/migrations/016_alerts_amendments.sql; apps/api/src/alerts.ts; apps/api/src/production.ts; apps/web/components/alerts-screen.tsx; apps/web/components/amendments-panel.tsx",
+      "decision": "Keep scope and rider ownership checks; current dashboard aggregates do not provide equivalent per-order inbox behavior.",
+      "sourceFile": "D:\\accadio-management\\src\\orders.js",
+      "sourceLine": 55,
+      "validation": "Accepted: 77 API tests pass; isolated browser workflow covers scoped inbox, persistent acknowledgement, opt-in sound, revision review, escaped Malayalam/text, blocked stale documents, and fresh independent Packing verification. Existing 39 tables and credentials preserved through migration."
+    },
+    {
+      "id": "F070",
+      "group": "Alerts",
+      "feature": "Ready-for-Packing alert",
+      "status": "existing",
+      "legacy": "src/orders.js:workspace; public/app.js:refresh/alertsList",
+      "current": "packages/database/migrations/016_alerts_amendments.sql; apps/api/src/alerts.ts; apps/api/src/production.ts; apps/web/components/alerts-screen.tsx; apps/web/components/amendments-panel.tsx",
+      "decision": "Current dashboard has ready totals; add durable revision-specific order alerts.",
+      "sourceFile": "D:\\accadio-management\\src\\orders.js",
+      "sourceLine": 55,
+      "validation": "Accepted: 77 API tests pass; isolated browser workflow covers scoped inbox, persistent acknowledgement, opt-in sound, revision review, escaped Malayalam/text, blocked stale documents, and fresh independent Packing verification. Existing 39 tables and credentials preserved through migration."
+    },
+    {
+      "id": "F071",
+      "group": "Alerts",
+      "feature": "Two-day design/bulk reminder",
+      "status": "existing",
+      "legacy": "src/orders.js:workspace; public/app.js:refresh/alertsList",
+      "current": "packages/database/migrations/016_alerts_amendments.sql; apps/api/src/alerts.ts; apps/api/src/production.ts; apps/web/components/alerts-screen.tsx; apps/web/components/amendments-panel.tsx",
+      "decision": "Use business dates in Asia/Kolkata; reference triggers exactly two days before the due date.",
+      "sourceFile": "D:\\accadio-management\\src\\orders.js",
+      "sourceLine": 55,
+      "validation": "Accepted: 77 API tests pass; isolated browser workflow covers scoped inbox, persistent acknowledgement, opt-in sound, revision review, escaped Malayalam/text, blocked stale documents, and fresh independent Packing verification. Existing 39 tables and credentials preserved through migration."
+    },
+    {
+      "id": "F072",
+      "group": "Alerts",
+      "feature": "Revised-specification acknowledgement alert",
+      "status": "existing",
+      "legacy": "src/orders.js:workspace; public/app.js:refresh/alertsList",
+      "current": "packages/database/migrations/016_alerts_amendments.sql; apps/api/src/alerts.ts; apps/api/src/production.ts; apps/web/components/alerts-screen.tsx; apps/web/components/amendments-panel.tsx",
+      "decision": "Tie to the amendment revision and current Production access.",
+      "sourceFile": "D:\\accadio-management\\src\\orders.js",
+      "sourceLine": 55,
+      "validation": "Accepted: 77 API tests pass; isolated browser workflow covers scoped inbox, persistent acknowledgement, opt-in sound, revision review, escaped Malayalam/text, blocked stale documents, and fresh independent Packing verification. Existing 39 tables and credentials preserved through migration."
+    },
+    {
+      "id": "F073",
+      "group": "Alerts",
+      "feature": "Overdue, failed-delivery and overdue-cash alerts",
+      "status": "existing",
+      "legacy": "src/orders.js:workspace; public/app.js:refresh/alertsList",
+      "current": "packages/database/migrations/016_alerts_amendments.sql; apps/api/src/alerts.ts; apps/api/src/production.ts; apps/web/components/alerts-screen.tsx; apps/web/components/amendments-panel.tsx",
+      "decision": "Some current dashboard summaries exist. Add order-specific alerts; cash reminder uses two days after delivery in the reference.",
+      "sourceFile": "D:\\accadio-management\\src\\orders.js",
+      "sourceLine": 55,
+      "validation": "Accepted: 77 API tests pass; isolated browser workflow covers scoped inbox, persistent acknowledgement, opt-in sound, revision review, escaped Malayalam/text, blocked stale documents, and fresh independent Packing verification. Existing 39 tables and credentials preserved through migration."
+    },
+    {
+      "id": "F074",
+      "group": "Alerts",
+      "feature": "Per-user repeat-safe alert acknowledgement",
+      "status": "existing",
+      "legacy": "src/orders.js:workspace; public/app.js:refresh/alertsList",
+      "current": "packages/database/migrations/016_alerts_amendments.sql; apps/api/src/alerts.ts; apps/api/src/production.ts; apps/web/components/alerts-screen.tsx; apps/web/components/amendments-panel.tsx",
+      "decision": "Add durable acknowledgement records; acknowledgement does not change order or payment state.",
+      "sourceFile": "D:\\accadio-management\\src\\orders.js",
+      "sourceLine": 55,
+      "validation": "Accepted: 77 API tests pass; isolated browser workflow covers scoped inbox, persistent acknowledgement, opt-in sound, revision review, escaped Malayalam/text, blocked stale documents, and fresh independent Packing verification. Existing 39 tables and credentials preserved through migration."
+    },
+    {
+      "id": "F075",
+      "group": "Alerts",
+      "feature": "Opt-in audible readiness alert",
+      "status": "existing",
+      "legacy": "src/orders.js:workspace; public/app.js:refresh/alertsList",
+      "current": "packages/database/migrations/016_alerts_amendments.sql; apps/api/src/alerts.ts; apps/api/src/production.ts; apps/web/components/alerts-screen.tsx; apps/web/components/amendments-panel.tsx",
+      "decision": "Requires user gesture, sound toggle, and deduplication; default muted and respect role scope.",
+      "sourceFile": "D:\\accadio-management\\src\\orders.js",
+      "sourceLine": 55,
+      "validation": "Accepted: 77 API tests pass; isolated browser workflow covers scoped inbox, persistent acknowledgement, opt-in sound, revision review, escaped Malayalam/text, blocked stale documents, and fresh independent Packing verification. Existing 39 tables and credentials preserved through migration."
+    },
+    {
+      "id": "F076",
+      "group": "Reports",
+      "feature": "Search, status and date-range filtering",
+      "status": "existing",
+      "legacy": "public/app.js:tableFilters/applyFilters",
+      "current": "apps/api/src/orders.ts; apps/api/src/reports.ts; apps/web/components/orders-screen.tsx; apps/web/components/reports-screen.tsx",
+      "decision": "Date-range/status/search exist; restore receiving-branch/type selection in list UI and weight/due-time filters where relevant.",
+      "sourceFile": "D:\\accadio-management\\public\\app.js",
+      "sourceLine": 1,
+      "validation": "Accepted: 98 API tests, type checks and production build pass. Isolated browser workflow covers all five role reports at 1440/390/320px, customer balances, branch sheet filters, pre-acceptance image upload, card/prepaid reference inputs and refresh-safe open forms. API checks cover IST boundaries, all-page totals, privacy, own-Rider assignments, wrong-branch filters, pending-payment balances and read-only reporting. No database migration/data reset."
+    },
+    {
+      "id": "F077",
+      "group": "Reports",
+      "feature": "Role-specific Reports screens and aggregate totals",
+      "status": "existing",
+      "legacy": "public/app.js:view (reports)",
+      "current": "apps/api/src/reports.ts:/reports; apps/web/components/reports-screen.tsx: scoped operations and management-only finance",
+      "decision": "Implement arbitrary date range, matching orders, completed count, cake units, Production released lines and allowed receipt totals. Do not expose money to Production/Rider.",
+      "sourceFile": "D:\\accadio-management\\public\\app.js",
+      "sourceLine": 36,
+      "validation": "Accepted: 98 API tests, type checks and production build pass. Isolated browser workflow covers all five role reports at 1440/390/320px, customer balances, branch sheet filters, pre-acceptance image upload, card/prepaid reference inputs and refresh-safe open forms. API checks cover IST boundaries, all-page totals, privacy, own-Rider assignments, wrong-branch filters, pending-payment balances and read-only reporting. No database migration/data reset."
+    },
+    {
+      "id": "F078",
+      "group": "Reports",
+      "feature": "Rider date-range reports for own deliveries",
+      "status": "existing",
+      "legacy": "public/app.js:view (reports)",
+      "current": "apps/api/src/reports.ts: own Rider assignments, date-filtered operational counts and own collection/handover counts; personal monetary ledger link",
+      "decision": "Own-assignment status pagination exists; add date-range reporting and own collection/handovers.",
+      "sourceFile": "D:\\accadio-management\\public\\app.js",
+      "sourceLine": 36,
+      "validation": "Accepted: 98 API tests, type checks and production build pass. Isolated browser workflow covers all five role reports at 1440/390/320px, customer balances, branch sheet filters, pre-acceptance image upload, card/prepaid reference inputs and refresh-safe open forms. API checks cover IST boundaries, all-page totals, privacy, own-Rider assignments, wrong-branch filters, pending-payment balances and read-only reporting. No database migration/data reset."
+    },
+    {
+      "id": "F079",
+      "group": "Reference boundaries",
+      "feature": "Fleet and Shift/GPS setup screens",
+      "status": "reference-placeholder",
+      "legacy": "src/worker.js:/api/fleet; public/app.js:view (fleet/shift)",
+      "current": "apps/api/src/rider-safety.ts; apps/web/components/fleet-map.tsx",
+      "decision": "Old endpoint returns configured:false; do not count it as functioning GPS. Preserve current on-duty OSM tracking and branch privacy.",
+      "sourceFile": "D:\\accadio-management\\src\\worker.js",
+      "sourceLine": 50
+    },
+    {
+      "id": "F080",
+      "group": "Reference boundaries",
+      "feature": "Business Settings and printer configuration screen",
+      "status": "reference-placeholder",
+      "legacy": "public/app.js:view (settings)",
+      "current": "Current real staff management already exceeds reference",
+      "decision": "Original screen says setup required. Real settings/printer/device administration is future work, not completed legacy functionality.",
+      "sourceFile": "D:\\accadio-management\\public\\app.js",
+      "sourceLine": 36
+    },
+    {
+      "id": "F081",
+      "group": "Reference boundaries",
+      "feature": "Demo account chooser and fictional seeded orders",
+      "status": "changed",
+      "legacy": "src/demo.js; public/app.js:showLogin",
+      "current": "apps/api/test/preview.ts",
+      "decision": "Keep in isolated QA fixtures only. Never copy shared demo credentials, customer data or seeded balances into the real app.",
+      "sourceFile": "D:\\accadio-management\\src\\demo.js",
+      "sourceLine": 1
+    },
+    {
+      "id": "F082",
+      "group": "Reference boundaries",
+      "feature": "Storage and platform",
+      "status": "changed",
+      "legacy": "src/worker.js; drizzle/0001_core.sql",
+      "current": "apps/api/src; packages/database",
+      "decision": "Reimplement behavior in Next.js + separate API + PostgreSQL/Neon-compatible schema; do not switch to D1/R2 or copy old HTTP security policies.",
+      "sourceFile": "D:\\accadio-management\\src\\worker.js",
+      "sourceLine": 1
+    },
+    {
+      "id": "F083",
+      "group": "Reference boundaries",
+      "feature": "Maker substitution with a reason",
+      "status": "changed",
+      "legacy": "src/orders.js:line_ready",
+      "current": "apps/api/src/production.ts:assigned",
+      "decision": "Keep current named reassignment before another maker records work; do not reintroduce cross-assignee bypass.",
+      "sourceFile": "D:\\accadio-management\\src\\orders.js",
+      "sourceLine": 245
+    },
+    {
+      "id": "F084",
+      "group": "Future scope",
+      "feature": "Finished-cake lot/unit ledger and concurrent reservation",
+      "status": "reference-planned",
+      "legacy": "README.md:Acceptance and next work",
+      "current": "Not asserted as an existing legacy feature",
+      "decision": "Separate backlog item. Do not claim this was functional in the old app; ingredient stock movements in the new app already go beyond the reference.",
+      "sourceFile": "D:\\accadio-management\\README.md",
+      "sourceLine": 29
+    },
+    {
+      "id": "F085",
+      "group": "Future scope",
+      "feature": "Ingredient lot/expiry traceability",
+      "status": "reference-planned",
+      "legacy": "README.md:Acceptance and next work",
+      "current": "Not asserted as an existing legacy feature",
+      "decision": "Separate backlog item. Do not claim this was functional in the old app; ingredient stock movements in the new app already go beyond the reference.",
+      "sourceFile": "D:\\accadio-management\\README.md",
+      "sourceLine": 29
+    },
+    {
+      "id": "F086",
+      "group": "Future scope",
+      "feature": "Mandatory wastage photo evidence",
+      "status": "reference-planned",
+      "legacy": "README.md:Acceptance and next work",
+      "current": "Not asserted as an existing legacy feature",
+      "decision": "Separate backlog item. Do not claim this was functional in the old app; ingredient stock movements in the new app already go beyond the reference.",
+      "sourceFile": "D:\\accadio-management\\README.md",
+      "sourceLine": 29
+    },
+    {
+      "id": "F087",
+      "group": "Future scope",
+      "feature": "Partial branch receiving and partial dispatch",
+      "status": "reference-planned",
+      "legacy": "README.md:Acceptance and next work",
+      "current": "Not asserted as an existing legacy feature",
+      "decision": "Separate backlog item. Do not claim this was functional in the old app; ingredient stock movements in the new app already go beyond the reference.",
+      "sourceFile": "D:\\accadio-management\\README.md",
+      "sourceLine": 29
+    },
+    {
+      "id": "F088",
+      "group": "Future scope",
+      "feature": "Payment matching, refunds, credit and financial adjustments",
+      "status": "reference-planned",
+      "legacy": "README.md:Acceptance and next work",
+      "current": "Not asserted as an existing legacy feature",
+      "decision": "Separate backlog item. Do not claim this was functional in the old app; ingredient stock movements in the new app already go beyond the reference.",
+      "sourceFile": "D:\\accadio-management\\README.md",
+      "sourceLine": 29
+    },
+    {
+      "id": "F089",
+      "group": "Future scope",
+      "feature": "Branch profitability and Tally mapping",
+      "status": "reference-planned",
+      "legacy": "README.md:Acceptance and next work",
+      "current": "Not asserted as an existing legacy feature",
+      "decision": "Separate backlog item. Do not claim this was functional in the old app; ingredient stock movements in the new app already go beyond the reference.",
+      "sourceFile": "D:\\accadio-management\\README.md",
+      "sourceLine": 29
+    },
+    {
+      "id": "F090",
+      "group": "Future scope",
+      "feature": "Dedicated PDF/XLSX exports",
+      "status": "reference-planned",
+      "legacy": "README.md:Acceptance and next work",
+      "current": "Not asserted as an existing legacy feature",
+      "decision": "Separate backlog item. Do not claim this was functional in the old app; ingredient stock movements in the new app already go beyond the reference.",
+      "sourceFile": "D:\\accadio-management\\README.md",
+      "sourceLine": 29
+    },
+    {
+      "id": "F091",
+      "group": "Future scope",
+      "feature": "Printer hardware configuration and staging restore",
+      "status": "reference-planned",
+      "legacy": "README.md:Acceptance and next work",
+      "current": "Not asserted as an existing legacy feature",
+      "decision": "Separate backlog item. Do not claim this was functional in the old app; ingredient stock movements in the new app already go beyond the reference.",
+      "sourceFile": "D:\\accadio-management\\README.md",
+      "sourceLine": 29
+    },
+    {
+      "id": "F092",
+      "group": "Future scope",
+      "feature": "Native Android foreground GPS and device registration",
+      "status": "reference-planned",
+      "legacy": "README.md:Acceptance and next work",
+      "current": "Not asserted as an existing legacy feature",
+      "decision": "Separate backlog item. Do not claim this was functional in the old app; ingredient stock movements in the new app already go beyond the reference.",
+      "sourceFile": "D:\\accadio-management\\README.md",
+      "sourceLine": 29
+    }
+  ],
+  "referenceManifest": [
+    {
+      "path": "src/auth.js",
+      "bytes": 4515,
+      "sha256": "a0a8dede49bcc57bcc9ceb15340eec2b538a8e1663f053bfad782ff0bda29063"
+    },
+    {
+      "path": "src/demo.js",
+      "bytes": 6472,
+      "sha256": "a1595e5f7ce27d59fbd2bba339b5259c97bd0e92d8cfa8f214ca5ff99ec9f8b8"
+    },
+    {
+      "path": "src/orders.js",
+      "bytes": 27542,
+      "sha256": "f55e4ce54fedacb3824a9ad443df73c46aa5adfce2a9b86de9c6a674a4ffcdf6"
+    },
+    {
+      "path": "src/print.js",
+      "bytes": 3458,
+      "sha256": "6491cc168dda7814d4a53bb2b35ad4cd9acb6e848ae4569e80c743ad69bafc30"
+    },
+    {
+      "path": "src/shared.js",
+      "bytes": 3379,
+      "sha256": "949114fd74499d50a24b7072fb5516247c3e65d2c9642fca53b3dc0f586d7235"
+    },
+    {
+      "path": "src/worker.js",
+      "bytes": 8595,
+      "sha256": "a3c6c7fd964a1ebfe7e94aa98ff791746a045e39df9f1b86493e12613605a3a1"
+    },
+    {
+      "path": "public/app.css",
+      "bytes": 20020,
+      "sha256": "0bdc4f6aaeabe560cb7ec2b1ba4c25cc7b69e135eafe638f8b2da41ca19a86a6"
+    },
+    {
+      "path": "public/app.js",
+      "bytes": 56562,
+      "sha256": "aab601f6a96b9744c16d77469b316a4e6886957d65d2bc25ad2e00bc090f6bb8"
+    },
+    {
+      "path": "public/index.html",
+      "bytes": 747,
+      "sha256": "505635c94682471a31f812fb0f64edd0bcea9fafcd2225d50387cbaf2f157295"
+    },
+    {
+      "path": "scripts/build.mjs",
+      "bytes": 846,
+      "sha256": "a68198460e1b79252af66bac0af5f857f6ab2217371cabf0c61f409eaf193ff1"
+    },
+    {
+      "path": "scripts/dev.mjs",
+      "bytes": 599,
+      "sha256": "bc90eed1b3f1a72d70c5370f6a3f365bc43bd33df158a23c61ff0ae32ee58562"
+    },
+    {
+      "path": "tests/workflow.test.mjs",
+      "bytes": 14657,
+      "sha256": "162058c4dd67c4fa7fb42291f754102d94086987a7d84f677f07d1fa0e4a82a0"
+    },
+    {
+      "path": "drizzle/0001_core.sql",
+      "bytes": 4079,
+      "sha256": "13fa733c3516fc5a7dbede90cc2b850695ec3c11bb72755692aa144bc91c61bc"
+    },
+    {
+      "path": "drizzle/meta/_journal.json",
+      "bytes": 208,
+      "sha256": "894d63d089f4343479446d08111fb08f51c03f312762325cd9dbef28eb81a7d0"
+    },
+    {
+      "path": "README.md",
+      "bytes": 5546,
+      "sha256": "01666797872288e5a466d554cc2658442b860963bd4272d70f635daeabb8629b"
+    },
+    {
+      "path": "package.json",
+      "bytes": 880,
+      "sha256": "3aaa442e2ad3cdabda69ddd8b5172dbc12f56e84b1851a083b65983777d4167b"
+    },
+    {
+      "path": "wrangler.jsonc",
+      "bytes": 559,
+      "sha256": "63d1718ae5eb76289c74eebbb6addbf5dbe5283ffc1fb4530618cdf29922bf29"
+    }
+  ],
+  "currentTests": {
+    "passed": 98,
+    "failed": 0,
+    "log": "D:/accadio-redesign/.local/reports-all-tests.log"
+  },
+  "originalSourceUnchanged": true,
+  "documentVerification": {
+    "date": "2026-12-12",
+    "apiTestsPassed": 69,
+    "typecheck": "passed",
+    "productionBuild": "passed",
+    "browserWorkflow": "passed",
+    "browserLog": "D:/accadio-redesign/.local/documents-ui.log",
+    "artifacts": "D:/accadio-redesign/.local/production-ui-QhDAqn",
+    "physicalPrinterTested": false,
+    "existingDataTablesPreserved": 38
+  },
+  "alertsAmendmentsVerification": {
+    "date": "2026-12-12",
+    "apiTestsPassed": 77,
+    "typecheck": "passed",
+    "productionBuild": "passed",
+    "browserWorkflow": "passed",
+    "browserLog": "D:/accadio-redesign/.local/alerts-ui.log",
+    "artifacts": "D:/accadio-redesign/.local/production-ui-USerRH",
+    "existingDataTablesPreserved": 39
+  },
+  "handoverProofVerification": {
+    "date": "2026-12-12",
+    "apiTestsPassed": 83,
+    "productionBuild": "passed",
+    "browserWorkflow": "passed",
+    "browserLog": "D:/accadio-redesign/.local/proofs-ui.log",
+    "artifacts": "D:/accadio-redesign/.local/production-ui-f86Ask",
+    "existingDataTablesPreserved": 41
+  },
+  "cashHandoverVerification": {
+    "date": "2026-12-12",
+    "apiTestsPassed": 90,
+    "typecheck": "passed",
+    "productionBuild": "passed",
+    "browserWorkflow": "passed",
+    "browserLog": "D:/accadio-redesign/.local/cash-handover-ui.log",
+    "artifacts": "D:/accadio-redesign/.local/production-ui-2TP2oH",
+    "existingDataTablesPreserved": 42
+  },
+  "reportsVerification": {
+    "date": "2026-12-12",
+    "apiTestsPassed": 98,
+    "typecheck": "passed",
+    "productionBuild": "passed",
+    "browserWorkflow": "passed",
+    "browserLog": "D:/accadio-redesign/.local/reports-ui.log",
+    "artifacts": "D:/accadio-redesign/.local/production-ui-nO9Tfw",
+    "migrationRequired": false
+  },
+  "implementedReferenceChecklistComplete": true
+}

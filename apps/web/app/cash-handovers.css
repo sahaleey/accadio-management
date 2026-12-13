@@ -1,0 +1,107 @@
+.cash-handover-panel {
+  display: grid;
+  gap: 18px;
+  margin: 18px 0;
+}
+.cash-handover-position {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  padding: 17px;
+  background: #f4f7ee;
+  border: 1px solid #dfe8d7;
+  border-radius: 12px;
+}
+.cash-handover-position small {
+  display: block;
+  font-size: 11px;
+  color: #6d7c62;
+  line-height: 1.6;
+}
+.cash-handover-position strong {
+  display: block;
+  font-size: 20px;
+  margin-top: 7px;
+  color: #28583e;
+  font-variant-numeric: tabular-nums;
+}
+.cash-handover-history {
+  display: grid;
+  gap: 13px;
+}
+.cash-handover-history h3 {
+  font-size: 14px;
+}
+.cash-handover-entry {
+  border: 1px solid #dde5d5;
+  padding: 18px;
+  border-radius: 12px;
+  display: grid;
+  gap: 10px;
+  background: #fafbf7;
+  animation: cash-appear 0.25s ease-out;
+}
+.cash-handover-entry.pending {
+  background: #fffaf0;
+  border-color: #e6dbb9;
+}
+.cash-handover-entry.rejected {
+  background: #fcf4f1;
+  border-color: #ead5cc;
+}
+.cash-handover-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.cash-handover-heading > strong {
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+}
+.cash-handover-heading > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  text-transform: capitalize;
+  color: #657552;
+}
+.cash-handover-entry p {
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.cash-handover-entry > .button {
+  justify-self: start;
+}
+.collection-totals {
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+@keyframes cash-appear {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (max-width: 480px) {
+  .cash-handover-position {
+    gap: 12px;
+    padding: 14px;
+  }
+  .cash-handover-position strong {
+    font-size: 18px;
+  }
+  .cash-handover-entry {
+    padding: 15px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cash-handover-entry {
+    animation: none;
+  }
+}

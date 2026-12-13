@@ -1,0 +1,370 @@
+ACCADIO — ORDER SCHEMA AND BOOKING FLOW
+Planning specification, milestone 2
+Status: proposed implementation contract; no order migration has been applied.
+
+CONFIRMED BASELINE
+- Existing app: separate Next.js frontend and Fastify backend, PostgreSQL adapter,
+  four roles and explicit brand/branch assignments.
+- Admin has all management controls. Operational reads/writes still require
+  the order's assigned brand and branches, as agreed in the authentication plan.
+- Packing books orders; Production prepares them; Riders receive delivery work.
+- Three order types from the reference: delivery, counter pickup, branch order.
+- INR, integer paise, Unicode inscriptions and Asia/Kolkata business dates.
+- NEW USER DECISION: recipient contact number is mandatory for delivery orders
+  before submission. It can remain empty in an unfinished draft.
+- The reference code is the business baseline; its fictional people/branches
+  are not production configuration.
+
+1. THIS MILESTONE'S BOUNDARY
+
+Deliver an actual booking-to-production handoff:
+  New booking -> saved draft -> edit/review -> submit -> submitted order queue.
+
+Screens: order list, new booking, editable draft and full order detail.
+Admin/Packing can create, edit drafts, record eligible advances and submit.
+Production can read submitted job specifications in its queue. Actual acceptance,
+maker assignment, QC, packing, dispatch and delivery transitions come in the
+following workflow milestones; this slice must not simulate those actions.
+
+Minimal independent advance verification/rejection is included so reported
+advances do not become permanently pending. Rider collections, cash settlement,
+refunds, adjustments and accounting reports remain later financial work.
+
+Design notes and exact inscriptions are included immediately. Design-photo
+uploads need private storage and a verified access path; their table/contract is
+described below, but no nonfunctional upload control should ship. Storage support
+must be completed as a distinct substep if photos are included in this milestone.
+
+2. REFINED BOOKING JOURNEY
+
+A. Open Orders from Admin or Packing navigation.
+   - Server filters records by role and authorized operating units.
+   - Search by order number/customer and filter brand, booking/fulfilment branch,
+     due date/range and status. List pagination occurs on the server.
+   - Show saved drafts, submitted orders and honest empty/error/loading states.
+
+B. New order — full page with four sections and a visible price summary.
+   1. Booking: type, brand, booking branch and fulfilment branch.
+   2. Customer & handover: customer, recipient, contact and destination.
+   3. Cake specifications: one or more individually identified cake lines.
+   4. Due date, instructions, charges/discount, optional advance, review.
+   The sections can be completed freely; do not make staff click through an
+   unnecessary wizard just to correct a field.
+
+C. Save draft.
+   - Minimum: valid brand and authorized booking/fulfilment branches.
+   - Customer/due/specification fields may be incomplete.
+   - Save server-side and allocate an order number on the first successful save.
+   - Keep incomplete values distinct from deliberately free items or zero charges.
+   - Display Saved / Unsaved changes / Saving / Save failed accurately.
+   - The first version uses explicit Save draft and a navigation warning.
+     Autosave can follow once version conflicts and recovery are proven.
+
+D. Review before submission.
+   - Show missing fields inline and a linked validation summary.
+   - Show the exact inscription, quantities, due time, destination and total.
+   - Surface possible duplicates and require an explicit override if appropriate.
+   - Offer 'Save draft' and 'Submit to Production' as distinct actions.
+
+E. Submit.
+   - Backend rechecks account, current scopes, full payload and current version.
+   - Save the final specifications and immutable revision snapshot atomically
+     with the submitted state, activity event and retry request record.
+   - Production can now see the job. Drafts remain invisible to Production.
+   - Unpaid orders may be submitted. A reported advance is not proof of payment.
+
+F. Reopen the order.
+   - Admin/Packing see booking, specifications, money and activity.
+   - Production sees only its allowlisted job specification fields.
+   - Submitted specifications are read-only in this slice. Later amendments
+     require a separate revision workflow with acknowledgment, not silent edits.
+
+3. BOOKING FIELD CONTRACT
+
+Core booking
+  type: delivery | pickup | branch
+  brandId, bookingBranchId, fulfilmentBranchId
+  customerName, optional customerPhone
+  recipientName, recipientPhone
+  dueAt (timestamp derived from entered business-local date/time)
+  designOrder and bulkOrder flags
+  At submission, customerName is required for all order types. Recipient name
+  defaults to the customer for delivery/pickup, and to the receiving branch name
+  for a branch order; staff can correct it before submission.
+
+Text/date validation
+  Names up to 120 characters; address 350; landmark 250; each notes field 350.
+  Line limits retain the reference: flavour 80, weight 35, shape 80, design 300,
+  inscription 250, accessories/packaging 180 characters.
+  Phone input may include a leading +, spaces, parentheses and hyphens. Normalize
+  those separators; require 7–15 digits. This validates format, not reachability.
+  Reject impossible dates/times; show the selected date/time explicitly in IST.
+  Preserve the reference's ability to record overdue work: warn if due time is
+  already past rather than silently changing it or prohibiting the booking.
+
+Delivery
+  Recipient name, valid recipient phone and delivery address are required to submit.
+  Landmark/navigation notes are optional. A pasted map URL is not a live location
+  integration and must not be fetched or embedded automatically.
+  Offer 'Same as customer' to copy details without merging two identities.
+
+Counter pickup
+  Customer and recipient names required to submit; contact optional.
+  No delivery address requirement. Delivery charge defaults to zero.
+
+Branch order — proposal based on the reference's two-branch model
+  Booking branch is also the receiving branch; fulfilment branch prepares goods.
+  Label the booking selector 'Booking / receiving branch' for this type.
+  Show the receiving branch in the handover summary. Do not invent a third branch
+  field or partial receiving ledger in this slice. If the real business needs a
+  different receiving branch, refine this relationship before transfer work.
+
+Instructions
+  productionNotes: specifications the kitchen must receive.
+  deliveryNotes: directions/customer handover details, withheld from Production.
+  internalNotes: Admin/Packing only.
+  Separating these prevents a general notes field leaking contact/payment details.
+
+Cake lines — 1 to 12 complete lines at submission, up to 12 while drafting
+  stable line id, display position, flavour, weight label, quantity, unit price
+  shape/type, design notes, exact inscription, accessories, packaging
+  quantity: integer 1–500 when provided
+  Flavour and weight remain free text initially, matching the reference.
+  Do not invent a product catalog, recipe or stock availability from these values.
+  Preserve Unicode and inscription content; do not silently change capitalization.
+  Stable line ids survive edits/reordering and later connect to production jobs.
+
+Money
+  Per-line unit price; delivery charge; discount; optional advance report.
+  Amounts enter as rupee strings and convert exactly to integer paise.
+  Total = sum(quantity × unit price) + delivery charge − discount.
+  Backend recalculates; submitted client totals are not authoritative.
+  No negative final total; no zero-price default for an unpriced draft line.
+  Preserve reference upper limits initially: quantity 500, unit price
+  100,000,000 paise, delivery charge 10,000,000 and discount 50,000,000.
+  Validate both database bounds and JavaScript safe-integer arithmetic.
+
+Advances
+  Method: cash | upi | bank | card | prepaid; positive amount; non-cash reference.
+  Reporting requires a complete calculable order total, even on a draft.
+  New report starts pending. Only a different authorized person can verify it.
+  Pending/verified receipt reports reserve reported balance against another
+  report; rejected reports do not. Verified receipts alone reduce customer due.
+  Verified money cannot be edited/deleted through order editing.
+  Draft changes cannot reduce the total below non-rejected reported receipts.
+  Rejection requires a reason; corrections create a new report, preserving history.
+
+4. PROPOSED NORMALIZED TABLES
+
+Keep authentication migration 001 unchanged. Add a versioned order migration
+after implementing a general ordered migration runner (it currently knows only
+version 1). Never modify an already-applied migration to add these tables.
+
+orders
+  id uuid PK; number unique; order_sequence unique
+  brand_id FK brands
+  booking_branch_id FK branches; fulfilment_branch_id FK branches
+  Composite FKs (brand_id, branch_id) to brand_branches for both branches.
+  type constrained to delivery|pickup|branch
+  status constrained to draft|submitted for this milestone
+  customer_name/customer_phone; recipient_name/recipient_phone
+  delivery_address, landmark, production_notes, delivery_notes, internal_notes
+  due_at timestamptz nullable for drafts; business_timezone snapshot
+  design_order, bulk_order; delivery_charge_paise, discount_paise
+  revision integer >=1; version integer >=1
+  created_by FK users; updated_by FK users; submitted_by FK users nullable
+  created_at, updated_at, submitted_at
+
+order_lines
+  id uuid PK; order_id FK orders; position (unique within order)
+  flavour, weight_label, quantity, unit_price_paise (nullable while incomplete)
+  shape, design_notes, inscription, accessories, packaging
+  created_at, updated_at
+  DB checks allow NULL draft values but reject provided out-of-range values.
+  Submission service checks all required line fields and the 1–12 line count.
+  Production assignment/readiness/batch fields belong to the later production
+  tables, rather than being falsely populated on newly booked lines.
+
+order_revisions
+  id uuid PK; order_id FK orders; revision; unique(order_id,revision)
+  submitted specification snapshot jsonb; created_by; created_at; reason
+  First snapshot is created on submission, not on every keystroke.
+  JSONB is a historical snapshot, while current lines remain relational.
+  Snapshot access is role-filtered too; never return an unrestricted snapshot
+  to Production because it may contain customer and pricing details.
+
+order_events
+  id uuid PK; order_id FK orders; actor_id FK users
+  action, revision, resulting_version, note, sanitized metadata jsonb, occurred_at
+  Append booking/submission/receipt actions in the same transaction as changes.
+  Typed events allow Production to see relevant activity without money leakage.
+  Authentication/access events stay in the existing audit_events table.
+
+order_commands
+  actor_id FK users; request_id; command; order_id FK orders
+  normalized_payload_hash; resulting_version; created_at
+  Unique(actor_id,request_id) across command types.
+  Reserve/finish a request in the same transaction as its effects. A repeat of
+  the same successful command returns the authorized current order without
+  repeating side effects. Reuse with a changed command/payload returns conflict.
+  Authorization is checked again before returning any retry result.
+
+order_receipts
+  id uuid PK; order_id FK orders; method; amount_paise bigint >0
+  reference; reported_by FK users; reported_at
+  status pending|verified|rejected
+  reviewed_by FK users; reviewed_at; rejection_reason
+  Reviewer must differ from reporter; review metadata must match status.
+  Unique non-cash (method,reference) across the business, preserving the reference
+  behavior. Cash uses the command/reference identifier to distinguish reports.
+  Later settlements/adjustments are additional records, not rewritten receipts.
+
+Private-asset substep: order_assets
+  id; order_id; optional line_id; kind; private storage key; MIME; byte size;
+  uploaded_by; created_at; revision association where necessary.
+  Do not add public photo URLs or put customer photographs in public/.
+  Production may read scoped design evidence; eventual riders only assigned
+  delivery evidence. Uploads must verify current order state and server content.
+
+No automatic customer deduplication table yet. Names/contact/address on an order
+are booking snapshots; changing a future customer profile must not rewrite a
+past order. A customer directory can later link these snapshots explicitly.
+
+5. DATABASE AND CONCURRENCY RULES
+
+- Use an atomic PostgreSQL sequence for order numbering, e.g.
+  AC-2026-000001. Year comes from the business creation date; the numeric sequence
+  continues across years. Gaps are acceptable. Never allocate by counting rows.
+  This is an order reference, not an invoice number or tax document.
+- Use bigint for persisted money. Convert driver values deliberately and enforce
+  safe-integer bounds in the API; do not leak PostgreSQL numeric strings into
+  an undocumented frontend number contract.
+- Store due timestamps consistently and query local dates using timezone-derived
+  timestamp ranges. Do not apply date filters by slicing stored timestamp text.
+- Index authorized order lists by brand/branches, status and due_at/id; index
+  line order_id, event order_id/time and receipt order_id/status.
+- Each successful mutation increments version. Draft content edits do not pretend
+  to be acknowledged production revisions; first submission is revision 1.
+- Concurrent editors send expectedVersion. One writer succeeds; a stale writer
+  gets 409 with a request to reload/review, not an invisible overwrite.
+- Version, lines, totals, event and request record commit together or all roll back.
+- The API reloads user status/scopes inside mutation authorization, consistent
+  with the access-change lock policy, so revoked access cannot be reused.
+- Use idempotent request ids for create/save/submit and receipt commands; a slow
+  network retry must not create a second order or second advance.
+
+6. DUPLICATE REVIEW
+
+Detect possible matches using brand, booking branch, due business date and
+normalized customer name/contact. Return only authorized matching records.
+Warn with order number, type, due time and status before creating/submitting.
+An explicit 'Create separate order' confirmation plus a short reason records
+an override. Refresh the duplicate check at the write boundary.
+
+This is a warning heuristic: the same customer may legitimately book two orders
+for one day. It is not a uniqueness constraint, and it does not replace retry
+idempotency. Concurrent independent bookings can still need staff review.
+Generate a new request id when a user deliberately changes a command's payload.
+
+7. ROLE AND DATA CONTRACT
+
+Admin/Packing
+  Read and manage scoped drafts/submitted orders; edit specifications only while
+  draft; record/review eligible receipts with independent verification.
+  They may collaborate on scoped orders; created_by is attribution, not an
+  extra owner-only restriction.
+
+Production
+  Only submitted orders in both required scopes.
+  Allowlisted DTO: order reference, revision, status, brand/branches, due time,
+  flags, cake specifications and production notes.
+  Exclude customer contact/address, delivery/internal notes, prices, discounts,
+  charges, totals, receipts and unrestricted revision/event payloads.
+
+Rider
+  No order access in this slice. Delivery assignment/ownership comes later.
+
+Backend checks active staff, permission, both scopes, current state and version.
+Unauthorized record reads return 404 where appropriate. List, detail, revision,
+events and duplicate endpoints all enforce the same access policy.
+
+8. API SURFACE (PROPOSED)
+
+GET  /api/v1/orders/options
+     active authorized brands, booking/fulfilment pairs and order types
+GET  /api/v1/orders
+     role-scoped, paginated list; server search/date/status/branch filters
+POST /api/v1/orders/duplicate-check
+     read-only private match search with request-body validation and CSRF
+POST /api/v1/orders
+     create draft, requestId, booking fields, lines, optional initial advance
+GET  /api/v1/orders/:id
+     authorized role-specific detail
+PUT  /api/v1/orders/:id/draft
+     requestId, expectedVersion, editable draft payload
+POST /api/v1/orders/:id/submit
+     requestId, expectedVersion, explicit duplicate-review confirmation if needed
+POST /api/v1/orders/:id/receipts
+     report an advance against a fully priced order
+POST /api/v1/orders/:id/receipts/:receiptId/review
+     verify/reject; expected order version; different reviewer; reason on rejection
+
+Private design upload/read endpoints are enabled only with completed storage
+implementation. No invoice, maker assignment, dispatch or delivery endpoints
+are part of this slice. Never accept status, creator or reviewer identity from
+an arbitrary booking payload; derive those on the backend.
+
+9. UI INTEGRATION AND RECOVERY
+
+Add Orders alongside existing navigation; retain Team & access and Account.
+Routes under /admin/orders and /packing/orders, with /new and /:id.
+Production gets /production/orders as a submitted specification queue.
+Extend the current protected shell's route checks deliberately; role-prefix
+matching alone cannot grant an API permission.
+
+Keep the forest/ivory/lime theme, readable tables, full order pages, focused
+labels and mobile layouts. Do not cram a multi-line booking into the staff modal.
+On narrow screens place the price summary after specifications; keep Save draft
+and Submit actions visible without overlapping form content.
+
+Unsaved navigation warns before discarding work. Persist saved drafts on the
+server, not raw customer/contact/design data in localStorage. A failed save
+retains the form and shows a retry. A conflict offers reload/review, not replay.
+If sign-in expires, return only to a safe internal order URL and reopen the last
+saved version; never silently resubmit a business action after authentication.
+Signing in as a different employee must not inherit another employee's private
+unsaved form. Acknowledged successful saves are the recovery boundary.
+
+10. ACCEPTANCE CHECKS FOR THE IMPLEMENTATION
+
+- Admin/Packing can create an incomplete draft, edit it and submit a complete order.
+- Delivery submission fails without recipient contact or address; pickup does not
+  require an address; invalid phones and impossible dates fail clearly.
+- Both booking/fulfilment scopes are checked on every read and write.
+- Production cannot read drafts, contact data, amounts, receipts or raw snapshots.
+- Riders cannot read booking orders before a later authorized delivery assignment.
+- Two lines retain distinct IDs, order and inscriptions after edits/reordering.
+- Backend rejects missing prices at submission and computes exact paise totals.
+- Unpaid submission is allowed; pending receipts do not reduce verified balance.
+- Reporter cannot verify own advance; rejection records a reason and audit history.
+- Retry creates one order/advance/event; changed payload under one request id conflicts.
+- A stale edit or simultaneous submit does not overwrite/duplicate state.
+- Duplicate warnings are scoped and can be deliberately overridden with a reason.
+- Submitted specifications cannot be edited through the draft endpoint.
+- Saved data survives sign-out/restart and opens under an authorized safe deep link.
+- Filters/pagination operate across the full scoped dataset, not a 250-row browser cache.
+- Existing authentication, Admin management and recovery tests continue to pass.
+
+11. IMPLEMENTATION SEQUENCE
+
+1. Extend migration runner; add order tables, permission seeds and shared DTOs.
+2. Implement transactional booking, validation, scope guards and retry handling.
+3. Add list/detail/duplicate checks and role-filtered Production reads.
+4. Build the themed order list and full booking/detail pages.
+5. Add minimal advance reporting and independent review.
+6. Add private design-photo support as its own completed storage substep.
+7. Verify isolated database tests and desktop/mobile booking behavior.
+8. Move next to production acceptance, maker assignment and quality release.
+
+No live Neon change, order creation or application navigation change was made
+while preparing this plan. Keep real business data out of test fixtures.

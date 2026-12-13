@@ -1,0 +1,70 @@
+ACCADIO — PRODUCTION EXECUTION
+Milestone 3, 6 December 2026
+
+CONFIRMED POLICY
+The actual maker checks and releases their own work. Independent Packing
+verification is a separate subsequent milestone. Admin retains all management
+controls; an Admin cannot sign a preparation record for another employee.
+
+FLOW
+Submitted -> accepted / preparing -> assign each cake line -> save preparation
+notes -> maker confirms quality and releases each line -> ready for Packing.
+All quantities on one cake line are released together. Partial quantity release,
+split batches and partial dispatch require a separately designed workflow.
+
+Admin or Production accepts an entire submitted order and manages assignments.
+Only active, fully scoped Production employees can be assigned. Both booking
+and fulfilment branch access remain necessary. Reassignment requires a reason
+and clears current working batch/ingredient notes; history retains the previous
+record. An employee taking over must first be explicitly reassigned.
+
+Only the currently assigned Production employee records preparation and release.
+Progress can be saved before completion. Release requires a batch reference,
+ingredient/lot usage notes and explicit checks for specification/design, exact
+inscription, and finish/quantity. These are manual traceability notes, not stock
+deductions or recipe/allergen certification. Zero financial/customer details
+are added to Production responses.
+
+An authorized Admin or Production employee may reopen a released line with a
+reason before Packing begins. Previous release evidence remains in activity
+history; readiness is invalidated, the order returns to preparing, and the maker
+must release it again. This milestone has no downstream Packing states, so it
+does not authorize reopening after packing/dispatch. Booking specifications and
+submission snapshots remain immutable; amendments come later.
+
+SCHEMA AND API
+Migration 003 expands order states to draft/submitted/preparing/ready and adds
+acceptance attribution plus one normalized production record per stable line.
+Record assignment, progress author/time, batch/ingredients, actual maker/time,
+release revision and three quality confirmations. Use FK/check constraints.
+Every write locks and reauthenticates the actor, locks the parent order, checks
+scope/state/expected version and deduplicates actor/request/payload. Assignment
+also locks/revalidates the proposed maker. One transaction updates state,
+increments version and appends an attributable event. Specification revision
+does not increment for operational actions.
+
+POST /orders/:id/production/accept
+GET  /orders/:id/production/makers (eligible names/IDs only, management roles)
+POST /orders/:id/production/assign
+POST /orders/:id/production/progress
+POST /orders/:id/production/release
+POST /orders/:id/production/reopen
+Existing scoped list/detail return production progress. Add preparing/ready
+filters and My work for Production; due-date filters use Asia/Kolkata.
+
+UI
+Retain forest/ivory/lime styling. Show acceptance, released-line progress,
+clear current assignee and actual maker, saved notes and next actions in the
+existing full order page. Packing has read-only production visibility. Show
+all statuses, oldest due first, and scoped My work. Handle no eligible makers,
+stale writes, loading, validation, network retry and mobile forms explicitly.
+Ready for Packing means Production finished; it does not mean packed/verified.
+
+VERIFY
+Isolated database tests: incremental migration, role/scope denial, active maker
+eligibility, exact-once retries, competing acceptance/release, stale versions,
+saved progress, required QC, actual-maker identity, multi-line readiness,
+reassignment/reopening history, suspended/revoked staff and DTO privacy.
+Run existing tests, typechecks and both builds; verify desktop/mobile flow on
+disposable data. Preserve local users/orders with a clean stop and backup before
+applying migration. No deployment or Neon changes in this milestone.

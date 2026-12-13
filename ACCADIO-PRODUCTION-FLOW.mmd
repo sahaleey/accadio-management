@@ -1,0 +1,12 @@
+flowchart TD
+  S[Submitted order] -->|Admin or Production accepts| A[Preparing]
+  A --> B[Assign each line to an eligible Production employee]
+  B --> C[Assigned maker saves batch and ingredient notes]
+  C --> D[Maker confirms specification, inscription and finish checks]
+  D --> E[Release line at current specification revision]
+  E --> F{Every line released?}
+  F -->|No| A
+  F -->|Yes| G[Ready for Packing]
+  E -->|Reopen with reason| C
+  G -->|Reopen a line before Packing| C
+  G --> H[Next milestone: Packing and independent verification]
